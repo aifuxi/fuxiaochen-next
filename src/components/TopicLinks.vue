@@ -15,9 +15,7 @@ const icons = {
   <ul class="topic-links">
     <li v-for="topic in topics" :key="topic.id">
       <a :href="'/categories/' + topic.id + '/'" class="topic-link">
-        <span class="topic-icon" aria-hidden="true">
-          <component :is="icons[topic.id]" />
-        </span>
+        <component :is="icons[topic.id]" class="topic-icon" aria-hidden="true" />
         <span class="topic-label">
           <strong>{{ topic.title }}</strong>
           <span>{{ topic.summary }}</span>
@@ -42,29 +40,20 @@ const icons = {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 8px;
+  padding-block: 12px;
   color: var(--semi-color-text-0);
   text-decoration: none;
-  border-radius: var(--semi-border-radius-medium);
-}
-
-.topic-link:hover {
-  background: var(--semi-color-fill-0);
 }
 
 .topic-link:is(:hover, :focus-visible) strong {
+  color: var(--semi-color-link);
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
 
 .topic-icon {
-  display: grid;
-  flex: 0 0 36px;
-  place-items: center;
-  block-size: 36px;
-  border-radius: var(--semi-border-radius-medium);
-  background: var(--semi-color-fill-0);
-  color: var(--semi-color-primary);
+  flex: none;
+  font-size: 20px;
 }
 
 .topic-label {

@@ -81,11 +81,15 @@ test.describe('禁用 JavaScript', () => {
 test.describe('跟随系统暗色', () => {
   test.use({ colorScheme: 'dark', javaScriptEnabled: false })
 
-  test('禁用 JavaScript 时保留暗色背景和 Modern 圆角', async ({ page }) => {
+  test('禁用 JavaScript 时保留暗色主题和控件圆角', async ({ page }) => {
     await page.goto('/release-check-missing-page/')
     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(22, 22, 26)')
-    await expect(page.locator('.page-empty')).toHaveCSS('border-radius', '24px')
     await expect(page.locator('.empty-dark')).toBeVisible()
+
+    await expect(page.getByRole('main').getByRole('link', { name: '返回首页' })).toHaveCSS(
+      'border-radius',
+      '4px',
+    )
   })
 })
 

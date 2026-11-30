@@ -12,6 +12,7 @@ const tags = [...new Set(Astro.props.tags)]
   {tags.map((tag) => (
     <li>
       <a class="site-link" href={`/tags/${encodeURIComponent(tagSlug(tag))}/`}>
+        <span aria-hidden="true">#</span>
         {tag}
       </a>
     </li>
@@ -22,7 +23,7 @@ const tags = [...new Set(Astro.props.tags)]
   .tag-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 2px 16px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -34,13 +35,7 @@ const tags = [...new Set(Astro.props.tags)]
 
   .tag-links a {
     display: block;
-    padding: 4px 10px;
-    border-radius: var(--semi-border-radius-medium);
-    background: var(--semi-color-fill-0);
+    padding-block: 4px;
     overflow-wrap: anywhere;
-  }
-
-  .tag-links a:is(:hover, :focus-visible) {
-    background: var(--semi-color-fill-1);
   }
 </style>

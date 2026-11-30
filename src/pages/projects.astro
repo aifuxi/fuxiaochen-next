@@ -1,6 +1,4 @@
 ---
-import '@aifuxi/semi-theme-default/card.css'
-import { Card } from '@aifuxi/semi-ui-vue/card'
 import { Paragraph, Title } from '@aifuxi/semi-ui-vue/typography'
 import ProjectSource from '../components/ProjectSource.vue'
 import { project, site } from '../config/site'
@@ -11,25 +9,37 @@ import Layout from '../layouts/Layout.astro'
   <main class="site-shell site-main content-page" id="main" tabindex="-1">
     <div class="page-stack">
       <Title heading={1}>开源项目</Title>
-      <Card>
-        <Title slot="title" heading={2}>
-          {project.title}
-        </Title>
+      <section class="project-row" aria-labelledby="project-title">
         <div class="project-details">
+          <Title id="project-title" heading={2}>
+            {project.title}
+          </Title>
           <Paragraph type="secondary">{project.summary}</Paragraph>
-          <ProjectSource />
         </div>
-      </Card>
+        <ProjectSource />
+      </section>
     </div>
   </main>
 </Layout>
 
 <style>
-  .project-details {
+  .project-row {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 12px 24px;
-    align-items: center;
+    align-items: baseline;
+    padding-block: 20px;
+    border-block: 1px solid var(--semi-color-border);
+  }
+
+  .project-details {
+    display: grid;
+    gap: 4px;
+  }
+
+  .project-details :global(h2) {
+    font-size: 1.25rem;
+    line-height: 1.4;
   }
 </style>

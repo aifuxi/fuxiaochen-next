@@ -18,7 +18,7 @@ const postsByYear = Map.groupBy(await getPublicPosts(), ({ data }) =>
         Array.from(postsByYear, ([year, posts]) => (
           <section>
             <Title heading={2}>{year} 年</Title>
-            <PostList posts={posts.map(toPostSummary)} />
+            <PostList posts={posts.map(toPostSummary)} heading="h3" />
           </section>
         ))
       ) : (

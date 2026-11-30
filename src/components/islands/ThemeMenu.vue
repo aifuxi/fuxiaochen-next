@@ -126,7 +126,7 @@ onBeforeUnmount(() => {
     <Button
       class="theme-menu-trigger"
       type="tertiary"
-      theme="light"
+      theme="borderless"
       html-type="button"
       :aria-label="'主题外观，当前' + (theme === 'system' ? '跟随系统' : currentOption.label)"
       :aria-controls="menuOpen ? 'site-theme-popup' : undefined"
@@ -167,6 +167,7 @@ onBeforeUnmount(() => {
   min-inline-size: 40px;
   min-block-size: 40px;
   padding: 0;
+  border-radius: var(--blog-radius-control);
 }
 
 .theme-menu-trigger[aria-expanded='true'] {
@@ -178,8 +179,7 @@ onBeforeUnmount(() => {
 }
 
 :global(.theme-menu-popup) {
-  border: 1px solid var(--semi-color-border);
-  border-radius: var(--semi-border-radius-large);
+  border-radius: var(--blog-radius-surface);
 }
 
 .theme-options {
@@ -196,7 +196,7 @@ onBeforeUnmount(() => {
   gap: 8px;
   min-block-size: 40px;
   padding-inline: 8px;
-  border-radius: var(--semi-border-radius-medium);
+  border-radius: var(--blog-radius-control);
   color: var(--semi-color-text-0);
   cursor: pointer;
 }

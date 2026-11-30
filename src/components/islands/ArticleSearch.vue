@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /* global DOMParser, HTMLElement, window */
+import '@aifuxi/semi-theme-default/icon-button.css'
 import '@aifuxi/semi-theme-default/input.css'
 import '@aifuxi/semi-theme-default/modal.css'
 import '@aifuxi/semi-theme-default/shared/foundation-portal-portal.css'
@@ -18,6 +19,8 @@ interface SearchResult {
 interface Pagefind {
   search(term: string): Promise<{ results: Array<{ data(): Promise<SearchResult> }> }>
 }
+
+defineOptions({ inheritAttrs: false })
 
 const { hasPosts } = defineProps<{ hasPosts: boolean }>()
 const searchButton = ref<InstanceType<typeof Button> | null>(null)
@@ -121,12 +124,13 @@ function restoreSearchFocus() {
 </script>
 
 <template>
-  <form action="/blog/" @submit.prevent="openSearch">
+  <form v-bind="$attrs" action="/blog/" @submit.prevent="openSearch">
     <Button
       ref="searchButton"
+      class="search-trigger"
       html-type="submit"
-      type="primary"
-      theme="solid"
+      type="tertiary"
+      theme="outline"
       size="large"
       aria-haspopup="dialog"
     >
@@ -137,6 +141,7 @@ function restoreSearchFocus() {
   <Modal
     v-model:visible="visible"
     title="搜索文章"
+    modal-content-class="article-search-panel"
     width="min(540px, calc(100% - 32px))"
     ok-text="关闭"
     :ok-button-props="{ 'aria-label': '关闭' }"
@@ -166,6 +171,15 @@ function restoreSearchFocus() {
 </template>
 
 <style scoped>
+.search-trigger {
+  border-radius: var(--blog-radius-control);
+}
+
+:global(.article-search-panel) {
+  --semi-border-radius-large: var(--blog-radius-surface);
+  --semi-border-radius-small: var(--blog-radius-control);
+}
+
 .search-status {
   min-block-size: 1.5em;
   margin-block: 12px 0;

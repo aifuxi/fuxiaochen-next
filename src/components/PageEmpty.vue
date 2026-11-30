@@ -38,9 +38,6 @@ const darkIllustration = notFound ? IllustrationNotFoundDark : IllustrationNoCon
 <style scoped>
 .page-empty {
   padding: clamp(24px, 6vw, 56px) 16px;
-  border: 1px solid var(--semi-color-border);
-  border-radius: var(--semi-border-radius-large);
-  background: var(--semi-color-bg-1);
 }
 
 .empty-illustration {

@@ -1,13 +1,10 @@
 ---
-import '@aifuxi/semi-theme-default/card.css'
-import '@aifuxi/semi-theme-default/grid.css'
-import '@aifuxi/semi-theme-default/icon-button.css'
-import '@aifuxi/semi-theme-default/space.css'
-import { Space } from '@aifuxi/semi-ui-vue/space'
 import { Paragraph, Title } from '@aifuxi/semi-ui-vue/typography'
-import HomeBento from '../components/HomeBento.vue'
+import PostList from '../components/PostList.vue'
+import ProjectSource from '../components/ProjectSource.vue'
+import TopicLinks from '../components/TopicLinks.vue'
 import ArticleSearch from '../components/islands/ArticleSearch.vue'
-import { site } from '../config/site'
+import { project, site } from '../config/site'
 import Layout from '../layouts/Layout.astro'
 import { getPublicPosts, toPostSummary } from '../lib/posts'
 
@@ -17,28 +14,138 @@ const posts = (await getPublicPosts()).map(toPostSummary)
 <Layout description={site.description}>
   <main class="site-shell site-main" id="main" tabindex="-1">
     <section class="home-opening" aria-labelledby="home-title">
-      <Space vertical align="start" spacing="loose">
-        <Space vertical align="start" spacing="tight">
-          <Title id="home-title" heading={1}>
-            {site.homeHeading}
-          </Title>
-          <Paragraph type="secondary">{site.description}</Paragraph>
-        </Space>
-        <ArticleSearch has-posts={posts.length > 0} client:load />
-      </Space>
+      <div>
+        <Title id="home-title" heading={1}>
+          {site.homeHeading}
+        </Title>
+        <Paragraph type="secondary">{site.description}</Paragraph>
+      </div>
+      <ArticleSearch has-posts={posts.length > 0} client:load />
     </section>
-    <HomeBento recentPosts={posts.slice(0, 3)} />
+
+    <div class="home-columns">
+      <div class="home-column">
+        <section class="home-section" aria-labelledby="home-posts">
+          <header class="home-section-heading">
+            <Title id="home-posts" heading={2}>
+              近期文章
+            </Title>
+            {posts.length > 0 && (
+              <a class="site-link" href="/blog/">
+                全部文章
+              </a>
+            )}
+          </header>
+          {posts.length ? (
+            <PostList posts={posts.slice(0, 3)} heading="h3" />
+          ) : (
+            <Paragraph type="secondary">暂无已发布文章。</Paragraph>
+          )}
+        </section>
+
+        <section class="home-section" aria-labelledby="home-projects">
+          <Title id="home-projects" heading={2}>
+            开源项目
+          </Title>
+          <div class="home-project">
+            <div>
+              <h3>
+                <a class="site-link" href="/projects/">
+                  {project.title}
+                </a>
+              </h3>
+              <Paragraph type="secondary">{project.summary}</Paragraph>
+            </div>
+            <ProjectSource />
+          </div>
+        </section>
+      </div>
+
+      <div class="home-column">
+        <section class="home-section" aria-labelledby="home-topics">
+          <Title id="home-topics" heading={2}>
+            按主题浏览
+          </Title>
+          <TopicLinks />
+        </section>
+
+        <section class="home-section" aria-labelledby="home-author">
+          <Title id="home-author" heading={2}>
+            关于作者
+          </Title>
+          <Paragraph>
+            我是{' '}
+            <a class="site-link" href="/about/">
+              {site.author}
+            </a>
+            ，在这里整理开发笔记和开源项目。
+          </Paragraph>
+        </section>
+      </div>
+    </div>
   </main>
 </Layout>
 
 <style>
+  .home-opening {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 18px 24px;
+    padding-block-end: clamp(32px, 5vw, 64px);
+  }
+
   .home-opening :global(h1) {
-    font-size: clamp(2rem, 4vw, 3rem);
+    font-size: clamp(2rem, 5vw, 3rem);
     line-height: 1.2;
+    text-wrap: balance;
   }
 
   .home-opening :global(p) {
+    margin-block-start: 8px;
     font-size: 1rem;
     line-height: 1.65;
+  }
+
+  .home-columns,
+  .home-column {
+    display: grid;
+    align-content: start;
+    gap: clamp(28px, 5vw, 56px);
+    min-inline-size: 0;
+  }
+
+  .home-section {
+    display: grid;
+    gap: 12px;
+    padding-block-start: 16px;
+    border-block-start: 1px solid var(--semi-color-border);
+  }
+
+  .home-section-heading,
+  .home-project {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px 16px;
+  }
+
+  .home-section :global(h2) {
+    font-size: 1.25rem;
+    line-height: 1.4;
+  }
+
+  .home-project h3 {
+    margin: 0 0 4px;
+    font-size: 1.125rem;
+    line-height: 1.45;
+  }
+
+  @media (min-width: 48rem) {
+    .home-columns {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
   }
 </style>

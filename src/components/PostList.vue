@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import type { PostSummary } from '../lib/posts'
 
-defineProps<{ posts: PostSummary[] }>()
+const { heading = 'h2' } = defineProps<{ posts: PostSummary[]; heading?: 'h2' | 'h3' }>()
 </script>
 
 <template>
   <ul class="post-list">
     <li v-for="post in posts" :key="post.href" class="post-row">
       <div class="post-heading">
-        <a class="site-link" :href="post.href">{{ post.title }}</a>
+        <component :is="heading" class="post-title">
+          <a class="site-link" :href="post.href">{{ post.title }}</a>
+        </component>
         <time :datetime="post.publishedAt">{{ post.publishedAt }}</time>
       </div>
       <p>{{ post.summary }}</p>
@@ -25,7 +27,7 @@ defineProps<{ posts: PostSummary[] }>()
 
 .post-row {
   display: grid;
-  gap: 4px;
+  gap: 6px;
   padding-block: 14px;
   overflow-wrap: anywhere;
 }
@@ -35,16 +37,23 @@ defineProps<{ posts: PostSummary[] }>()
 }
 
 .post-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 16px;
+  display: grid;
+  gap: 4px 20px;
+}
+
+.post-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.45;
 }
 
 .post-heading a {
-  font-size: 1rem;
-  font-weight: 600;
+  color: var(--semi-color-text-0);
+}
+
+.post-heading a:is(:hover, :focus-visible) {
+  color: var(--semi-color-link);
 }
 
 .post-row :is(time, p) {
@@ -59,5 +68,12 @@ defineProps<{ posts: PostSummary[] }>()
 .post-row p {
   margin: 0;
   line-height: 1.65;
+}
+
+@media (min-width: 40rem) {
+  .post-heading {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+  }
 }
 </style>
