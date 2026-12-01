@@ -49,6 +49,7 @@ flowchart TB
 配置后，把下面命令中的域名替换为实际域名。三条查询都应返回同一个公网 IPv4 地址。
 
 ```bash
+# 逐个查询三个域名的 A 记录，+short 以简短格式显示结果。
 dig +short app.example.com A
 dig +short api.example.com A
 dig +short frp.example.com A
@@ -74,48 +75,67 @@ dig +short frp.example.com A
 ```yaml
 services:
   frps:
+    # 使用固定版本的 FRP 服务端镜像，启动时用 -c 指定配置文件。
     image: ghcr.io/fatedier/frps:v0.66.0
     command: ['-c', '/etc/frp/frps.toml']
+    # 容器退出后自动重启，手动停止时保持停止。
     restart: unless-stopped
     ports:
+      # 将公网服务器的 TCP 7000 转给容器，供内网 frpc 连接。
       - '7000:7000/tcp'
+      # 18080 只发布到回环地址，供公网服务器本机的 Caddy 使用。
       - '127.0.0.1:18080:18080/tcp'
     volumes:
+      # 左边是当前目录下的文件，右边是容器内的路径，ro 表示只读。
       - './frps.toml:/etc/frp/frps.toml:ro'
     secrets:
+      # 允许 frps 读取下面声明的令牌文件。
       - frp_token
 
 secrets:
   frp_token:
+    # 将本机的 frp-token 挂载到容器内的 /run/secrets/frp_token。
     file: ./frp-token
 ```
 
 `frps.toml`
 
 ```toml
+# frps 等待内网 frpc 连接的端口。
 bindPort = 7000
+# 客户端只允许申请将 18080 用于业务转发。
 allowPorts = [{ single = 18080 }]
 
+# 用共享令牌验证 frpc，令牌从 Compose 挂载的文件读取。
 auth.method = "token"
 auth.tokenSource.type = "file"
 auth.tokenSource.file.path = "/run/secrets/frp_token"
+# 只接受使用 TLS 加密的 FRP 连接。
 transport.tls.force = true
 ```
 
-`allowPorts` 限制客户端能注册的转发端口。宿主机上的监听地址由 Compose 的 `ports` 决定。令牌只在公网服务器生成一次，保存在 `~/frp-public/frp-token`。内网机器稍后使用这个文件里的令牌。Compose 会把文件挂载到 `/run/secrets/frp_token` 供 FRP 读取。示例要求 FRP 使用 TLS，`frpc` 默认不校验 `frps` 的证书。需要校验服务器身份时，可为 FRP 单独配置服务端证书和客户端信任的 CA。[FRP 端口限制](https://gofrp.org/en/docs/features/common/server-manage/#port-whitelist) · [文件令牌](https://gofrp.org/en/docs/features/common/authentication/#loading-token-from-file) · [FRP TLS](https://gofrp.org/en/docs/features/common/network/network-tls/)
+后面配置内网机器时，以这里生成的 `~/frp-public/frp-token` 为准。`frpc` 默认不校验 `frps` 的证书。需要校验服务器身份时，可为 FRP 单独配置服务端证书和客户端信任的 CA。[FRP 端口限制](https://gofrp.org/en/docs/features/common/server-manage/#port-whitelist) · [文件令牌](https://gofrp.org/en/docs/features/common/authentication/#loading-token-from-file) · [FRP TLS](https://gofrp.org/en/docs/features/common/network/network-tls/)
 
 ```bash
+# 在公网服务器进入保存 compose.yaml 和 frps.toml 的目录。
 cd ~/frp-public
+# 文件不存在或为空时才生成随机令牌，umask 077 限制新文件的访问权限。
 [ -s frp-token ] || (umask 077 && openssl rand -hex 32 > frp-token)
+# 让令牌文件仅允许所有者读写。
 chmod 600 frp-token
+# 检查 Compose 配置能否解析，--quiet 不打印完整配置。
 docker compose config --quiet
+# 在后台启动 frps。
 docker compose up -d
+# 查看 frps 的最后 20 行日志，确认启动情况。
 docker compose logs --tail=20 frps
 ```
 
 然后在**内网机器**检查 `7000/TCP` 是否可达。如果连不上，依次核对 DNS、公网服务器的防火墙、云安全组和 `frps` 的运行状态。
 
 ```bash
+# 从内网机器测试能否连到公网 frps 的 TCP 7000。
+# -z 只测试连接，-v 显示连接结果。
 nc -vz frp.example.com 7000
 ```
 
@@ -127,29 +147,37 @@ nc -vz frp.example.com 7000
 
 ```yaml
 services:
+  # 两个容器退出后都会自动重启，手动停止时保持停止。
+  # edge 是内网 Caddy 的服务名，frpc 会用这个名字访问它。
   edge:
     image: caddy:2.11.4-alpine
     restart: unless-stopped
     volumes:
+      # 将本地 Caddyfile 以只读方式挂载给内网 Caddy。
       - './Caddyfile:/etc/caddy/Caddyfile:ro'
 
   frpc:
+    # 客户端与公网 frps 使用相同版本，启动时用 -c 指定配置文件。
     image: ghcr.io/fatedier/frpc:v0.66.0
     command: ['-c', '/etc/frp/frpc.toml']
     restart: unless-stopped
     volumes:
+      # 从当前目录挂载 frpc.toml 到容器内的配置路径。
       - './frpc.toml:/etc/frp/frpc.toml:ro'
     secrets:
+      # 允许客户端读取内网机器上的令牌文件。
       - frp_token
 
 secrets:
   frp_token:
+    # 这里的文件内容要与公网服务器上的 frp-token 一致。
     file: ./frp-token
 ```
 
 `Caddyfile`
 
 ```text
+# 内网入口在 8080 接收 HTTP。按请求的 Host 区分域名，返回 HTTP 200 和示例文本。
 http://app.example.com:8080 {
     respond "app ok" 200
 }
@@ -159,11 +187,13 @@ http://api.example.com:8080 {
 }
 
 http://:8080 {
+    # 只有 Host 为 127.0.0.1 且路径为 /health 才匹配健康检查。
     @health {
         host 127.0.0.1
         path /health
     }
     respond @health "ok" 200
+    # 其他落到这个兜底站点的请求返回 404。
     respond 404
 }
 ```
@@ -171,19 +201,26 @@ http://:8080 {
 `frpc.toml`
 
 ```toml
+# frpc 主动连接的公网服务器域名和 FRP 控制端口。
 serverAddr = "frp.example.com"
 serverPort = 7000
 
+# 从 Compose 挂载的文件读取与 frps 相同的令牌。
 auth.method = "token"
 auth.tokenSource.type = "file"
 auth.tokenSource.file.path = "/run/secrets/frp_token"
+# 加密 frpc 与 frps 之间的连接。
 transport.tls.enable = true
 
 [[proxies]]
+# 给这条转发命名，方便在日志中识别。
 name = "internal-web"
+# 按 TCP 转发业务流量，HTTP 请求由内网 Caddy 处理。
 type = "tcp"
+# 用 Docker 服务名 edge 找到内网 Caddy，连接容器中的 8080 端口。
 localIP = "edge"
 localPort = 8080
+# frps 在公网服务器一侧接收这条业务转发的端口。
 remotePort = 18080
 ```
 
@@ -192,11 +229,15 @@ remotePort = 18080
 填好令牌后，在内网机器上设置文件权限，先启动内网 Caddy，再启动 `frpc`。
 
 ```bash
+# 在内网机器进入包含配置和令牌文件的目录。
 cd ~/frp-private
+# 令牌文件仅允许所有者读写，然后检查 Compose 配置。
 chmod 600 frp-token
 docker compose config --quiet
+# 先后台启动内网 Caddy，再启动 frpc 建立隧道。
 docker compose up -d edge
 docker compose up -d frpc
+# 查看最近 30 行客户端日志，确认登录和代理注册。
 docker compose logs --tail=30 frpc
 ```
 
@@ -205,6 +246,8 @@ docker compose logs --tail=30 frpc
 日志出现 `login to server success` 和 `start proxy success`，表示 `frpc` 已登录并注册代理。在**公网服务器**直测 `18080`，确认请求可以穿过隧道到达内网 Caddy。两次请求走同一个端口，内网 Caddy 根据 `Host` 返回不同的结果。
 
 ```bash
+# 直连公网服务器本机的 18080，用 -H 指定 Host，分别测试两个域名的路由。
+# --max-time 5 限制请求耗时，-f 把 HTTP 4xx 和 5xx 当作失败，-sS 隐藏进度但显示错误。
 curl -fsS --max-time 5 -H 'Host: app.example.com' http://127.0.0.1:18080/
 curl -fsS --max-time 5 -H 'Host: api.example.com' http://127.0.0.1:18080/
 ```
@@ -216,6 +259,7 @@ curl -fsS --max-time 5 -H 'Host: api.example.com' http://127.0.0.1:18080/
 把下面的站点块加到公网服务器现有的 Caddy 配置，或放进主配置已导入的站点目录。两个域名指向同一个 `127.0.0.1:18080`。
 
 ```text
+# 为两个业务域名启用自动 HTTPS，并把请求交给本机的 FRP 转发端口。
 app.example.com, api.example.com {
     reverse_proxy 127.0.0.1:18080
 }
@@ -224,6 +268,7 @@ app.example.com, api.example.com {
 域名解析和公网入口就绪后，Caddy 会自动申请并续期证书。下面以 `/etc/caddy/Caddyfile` 和 systemd 的 `caddy` 服务为例，先校验完整配置，再重载。[Caddy 自动 HTTPS](https://caddyserver.com/docs/automatic-https)
 
 ```bash
+# 按 Caddyfile 格式校验公网 Caddy 的完整配置，&& 确保校验通过才重载服务。
 sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile &&
   sudo systemctl reload caddy
 ```
@@ -231,6 +276,7 @@ sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile &&
 从外部机器访问两个域名，再打开一个已有站点确认它仍可访问。`curl` 默认校验证书，两个新站点应分别返回 `app ok` 和 `api ok`。
 
 ```bash
+# 从外部机器依次访问两个公网 HTTPS 地址，默认校验证书，每次最多等待 10 秒。
 curl -fsS --max-time 10 https://app.example.com/
 curl -fsS --max-time 10 https://api.example.com/
 ```
@@ -243,10 +289,12 @@ curl -fsS --max-time 10 https://api.example.com/
 
 ```text
 http://app.example.com:8080 {
+    # 将 app 域名的请求转给 Docker 服务 app 的容器内端口 3000。
     reverse_proxy app:3000
 }
 
 http://api.example.com:8080 {
+    # 将 api 域名的请求转给 Docker 服务 api 的容器内端口 8000。
     reverse_proxy api:8000
 }
 ```
@@ -260,7 +308,9 @@ http://api.example.com:8080 {
 更新配置后，在内网机器重建 `edge`，再通过两个 HTTPS 域名分别验证应用响应。
 
 ```bash
+# 在内网机器进入 FRP 配置目录。
 cd ~/frp-private
+# Compose 校验通过后，重建 edge，让它读取更新后的网络和 Caddyfile 配置。
 docker compose config --quiet && docker compose up -d --force-recreate edge
 ```
 
@@ -296,6 +346,8 @@ flowchart TB
 2. **公网服务器到内网入口。** 在公网服务器向回环端口请求 `/health`。示例的健康检查只匹配 `Host: 127.0.0.1`。
 
    ```bash
+   # -i 同时显示 HTTP 状态行和响应头，-sS 也会显示连接错误。
+   # Host 固定为 127.0.0.1，以匹配内网 Caddy 的健康检查规则。
    curl -sSi --max-time 5 -H 'Host: 127.0.0.1' http://127.0.0.1:18080/health
    ```
 
@@ -308,8 +360,11 @@ flowchart TB
 如果日志提示令牌不一致，把公网服务器 `~/frp-public/frp-token` 的内容重新填入内网机器的 `~/frp-private/frp-token`。确认两端令牌一致后，在内网机器重建 `frpc`。
 
 ```bash
+# 在内网机器进入 frpc 的 Compose 目录。
 cd ~/frp-private
+# 重建客户端容器，让它重新读取更新后的令牌。
 docker compose up -d --force-recreate frpc
+# 查看登录和代理注册是否恢复。
 docker compose logs --tail=30 frpc
 ```
 
@@ -320,6 +375,7 @@ docker compose logs --tail=30 frpc
 如果公网 Caddy 已重载，但 `curl` 报 TLS 握手或证书校验错误，先从外部机器查询两个业务域名的 `A` 和 `AAAA` 记录。`A` 应返回公网服务器的 IPv4 地址。如果有 `AAAA`，确认它也指向这台服务器，并能通过 IPv6 访问 Caddy。只用 IPv4 部署时，清理仍指向旧服务器的 `AAAA` 记录。[Caddy 的 ACME 验证方式](https://caddyserver.com/docs/automatic-https#acme-challenges)
 
 ```bash
+# 对两个业务域名分别查询 IPv4（A）和 IPv6（AAAA）记录。
 dig +short app.example.com A
 dig +short app.example.com AAAA
 dig +short api.example.com A
@@ -329,6 +385,7 @@ dig +short api.example.com AAAA
 然后从外部机器检查公网服务器的 TCP `80`、`443` 是否可达。以下以 `app` 域名为例，两个端口都应能建立连接。连不上时，检查公网服务器的防火墙、云安全组和 Caddy 的监听端口。
 
 ```bash
+# 从外部机器测试 HTTP 的 TCP 80 和 HTTPS 的 TCP 443。
 nc -vz app.example.com 80
 nc -vz app.example.com 443
 ```
@@ -336,5 +393,6 @@ nc -vz app.example.com 443
 在公网服务器查看 Caddy 日志，找到对应业务域名的证书申请报错。
 
 ```bash
+# 查看 systemd 中 Caddy 服务的最近 100 行日志，直接输出到当前终端。
 sudo journalctl -u caddy -n 100 --no-pager
 ```
