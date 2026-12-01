@@ -12,7 +12,7 @@ tags: [FRP, Caddy, Docker Compose, 内网穿透]
 
 这里的**内网机器**是运行 Web 服务和 `frpc` 的设备。它可以是家里的电脑、公司内网中的服务器，也可以是树莓派。这台设备没有自己的公网 IP，但能主动访问外网。
 
-两台机器都需要 Docker 和 Docker Compose，公网 Caddy 已在宿主机上运行。FRP 两端使用 `v0.66.0`。下面还会用到 `openssl` 生成令牌、`scp` 复制文件，以及 `dig`、`nc` 和 `curl` 验证解析和连接。
+两台机器都需要 Docker 和 Docker Compose，公网 Caddy 已在宿主机上运行。FRP 两端使用 `v0.66.0`。下面还会用到 `openssl` 生成令牌，以及 `dig`、`nc` 和 `curl` 验证解析和连接。
 
 ### 配置 DNS 解析
 
@@ -97,7 +97,7 @@ auth.tokenSource.file.path = "/run/secrets/frp_token"
 transport.tls.force = true
 ```
 
-`allowPorts` 限制客户端能注册的转发端口。宿主机上的监听地址由 Compose 的 `ports` 决定。令牌只在公网服务器生成一次，稍后把同一份文件安全复制到内网机器。Compose 会把文件挂载到 `/run/secrets/frp_token` 供 FRP 读取。示例要求 FRP 使用 TLS，`frpc` 默认不校验 `frps` 的证书。需要校验服务器身份时，可为 FRP 单独配置服务端证书和客户端信任的 CA。[FRP 端口限制](https://gofrp.org/en/docs/features/common/server-manage/#port-whitelist) · [文件令牌](https://gofrp.org/en/docs/features/common/authentication/#loading-token-from-file) · [FRP TLS](https://gofrp.org/en/docs/features/common/network/network-tls/)
+`allowPorts` 限制客户端能注册的转发端口。宿主机上的监听地址由 Compose 的 `ports` 决定。令牌只在公网服务器生成一次，保存在 `~/frp-public/frp-token`。内网机器稍后使用这个文件里的令牌。Compose 会把文件挂载到 `/run/secrets/frp_token` 供 FRP 读取。示例要求 FRP 使用 TLS，`frpc` 默认不校验 `frps` 的证书。需要校验服务器身份时，可为 FRP 单独配置服务端证书和客户端信任的 CA。[FRP 端口限制](https://gofrp.org/en/docs/features/common/server-manage/#port-whitelist) · [文件令牌](https://gofrp.org/en/docs/features/common/authentication/#loading-token-from-file) · [FRP TLS](https://gofrp.org/en/docs/features/common/network/network-tls/)
 
 ```bash
 cd ~/frp-public
@@ -182,19 +182,13 @@ localPort = 8080
 remotePort = 18080
 ```
 
-在内网机器执行下面的命令。把 `ssh-user` 换成能读取公网服务器令牌的 SSH 用户。如果 SSH 使用单独的管理地址，把 `scp` 里的主机名换成该地址。
+**以公网服务器上的 `~/frp-public/frp-token` 为准。** 在内网机器创建 `~/frp-private/frp-token`，把公网服务器文件中的内容原样填进去。两台机器的 `frp-token` 文件必须包含同一个令牌。
+
+填好令牌后，在内网机器上设置文件权限，先启动内网 Caddy，再启动 `frpc`。
 
 ```bash
 cd ~/frp-private
-umask 077
-scp ssh-user@frp.example.com:frp-public/frp-token ./frp-token.new &&
-  chmod 600 ./frp-token.new &&
-  mv ./frp-token.new ./frp-token
-```
-
-令牌复制成功后，先启动内网 Caddy，再启动 `frpc`。
-
-```bash
+chmod 600 frp-token
 docker compose config --quiet
 docker compose up -d edge
 docker compose up -d frpc
@@ -269,7 +263,7 @@ flowchart TB
 
 3. **内网域名分流和公网 HTTPS。** `/health` 正常后，在公网服务器用两个业务域名作为 `Host` 直测 `18080`。如果直测成功而公网访问仍返回 502，检查公网 Caddy 实际加载的 `reverse_proxy` 地址，并用 `sudo journalctl -u caddy -n 50 --no-pager` 查看错误。
 
-这次故障的修复是以公网服务器的 `frp-token` 为准，重新执行前面的 `scp` 和文件替换命令，然后在内网机器重建 `frpc`。
+如果日志提示令牌不一致，把公网服务器 `~/frp-public/frp-token` 的内容重新填入内网机器的 `~/frp-private/frp-token`。确认两端令牌一致后，在内网机器重建 `frpc`。
 
 ```bash
 cd ~/frp-private
