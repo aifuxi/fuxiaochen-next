@@ -12,7 +12,29 @@ tags: [FRP, Caddy, Docker Compose, 内网穿透]
 
 这里的**内网机器**是运行 Web 服务和 `frpc` 的设备。它可以是家里的电脑、公司内网中的服务器，也可以是树莓派。这台设备没有自己的公网 IP，但能主动访问外网。
 
-示例用 `app.example.com` 和 `api.example.com` 访问两个站点，用 `frp.example.com` 建立 FRP 连接。操作时把这三个地址换成自己管理的域名，并将它们的 DNS 记录指向公网服务器。`frp.example.com` 使用纯 DNS 解析，让 `frpc` 直连公网服务器的 TCP `7000`。两台机器都需要 Docker 和 Docker Compose，公网 Caddy 已在宿主机上运行。FRP 两端使用 `v0.66.0`。下面还会用到 `openssl` 生成令牌、`scp` 复制文件，以及 `nc` 和 `curl` 验证连接。
+两台机器都需要 Docker 和 Docker Compose，公网 Caddy 已在宿主机上运行。FRP 两端使用 `v0.66.0`。下面还会用到 `openssl` 生成令牌、`scp` 复制文件，以及 `dig`、`nc` 和 `curl` 验证解析和连接。
+
+### 配置 DNS 解析
+
+在 DNS 管理面板，为下面三个域名各添加一条 `A` 记录。在这套部署里，Caddy 和 `frps` 都运行在同一台公网服务器上，所以三条记录都填这台服务器的公网 IPv4 地址。实际配置时，将表中的域名换成自己管理的域名，将 `203.0.113.10` 换成公网服务器的实际 IP。[RFC 5737 示例地址](https://datatracker.ietf.org/doc/html/rfc5737#section-3)
+
+| 域名              | `A` 记录值     | 请求入口                         |
+| ----------------- | -------------- | -------------------------------- |
+| `app.example.com` | `203.0.113.10` | 公网 Caddy 接收 `app` 的请求     |
+| `api.example.com` | `203.0.113.10` | 公网 Caddy 接收 `api` 的请求     |
+| `frp.example.com` | `203.0.113.10` | 内网 `frpc` 连接公网 `frps:7000` |
+
+如果面板的记录名称会自动追加根域名，名称分别填 `app`、`api` 和 `frp`。如果服务商提供代理开关，按这套直连配置将三条记录设为「仅 DNS」。这样查询会返回公网服务器的实际 IP，内网 `frpc` 也能直连 TCP `7000`。[Cloudflare 代理状态说明](https://developers.cloudflare.com/dns/proxy-status/)
+
+配置后，把下面命令中的域名替换为实际域名。三条查询都应返回同一个公网 IPv4 地址。
+
+```bash
+dig +short app.example.com A
+dig +short api.example.com A
+dig +short frp.example.com A
+```
+
+### 放行所需端口
 
 | 端口                         | 用途                                                   |
 | ---------------------------- | ------------------------------------------------------ |
