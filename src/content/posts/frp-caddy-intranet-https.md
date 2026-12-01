@@ -204,7 +204,9 @@ curl -fsS --max-time 10 https://app.example.com/
 curl -fsS --max-time 10 https://api.example.com/
 ```
 
-## 五、排查 502 从哪一跳开始
+## 五、可能遇到的问题
+
+### 公网访问返回 502
 
 一次部署中，多个业务域名同时返回 `502 Bad Gateway`。在内网机器上用 `nc` 测试时，公网服务器的 TCP `7000` 可以连通。`frpc` 日志记录了下面的认证错误。
 
