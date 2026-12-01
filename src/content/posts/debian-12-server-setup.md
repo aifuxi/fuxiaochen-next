@@ -6,8 +6,8 @@ updatedAt: 2026-12-01
 topic: tooling
 tags: [Debian 12, 服务器初始化, APT, Zsh, mise]
 cover:
-  image: ./images/debian-12-configuration-flow.webp
-  alt: 'Debian 12 终端连接到 APT 软件源、Locale 语言设置和开发工具三个模块'
+  image: ./images/debian-12-server-cover.webp
+  alt: 'Debian 红色旋涡标志，右侧为 Debian 12 服务器初始化标题'
 ---
 
 我的服务器运行的是 **Debian 12（Bookworm）**。这篇文章记录了新系统装好后，我用到的几项配置：
@@ -309,3 +309,5 @@ sudo docker run --rm hello-world
 ```
 
 `command -v docker` 应指向系统安装路径 `/usr/bin/docker`。`docker version` 应同时显示 `Client` 和 `Server`，`docker compose version` 应显示 Compose 版本。首次运行 `hello-world` 时，Docker 会从 Docker Hub 拉取测试镜像。终端打印 `Hello from Docker!` 就表示测试容器成功运行，`--rm` 会在容器退出后删除该容器。
+
+封面中的 [Debian Open Use Logo](https://www.debian.org/logos/) 版权归 Software in the Public Interest, Inc.（© 1999），按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 许可使用。

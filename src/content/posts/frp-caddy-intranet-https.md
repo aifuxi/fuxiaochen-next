@@ -5,7 +5,7 @@ publishedAt: 2026-12-01
 topic: tooling
 tags: [FRP, Caddy, Docker Compose, 内网穿透]
 cover:
-  image: ./images/frp-caddy-request-flow.webp
+  image: ./images/frp-caddy-https-cover.webp
   alt: '浏览器通过 HTTPS 访问公网 Caddy，请求经 FRP 隧道抵达内网网关，再分流到 app 和 api 站点'
 ---
 
