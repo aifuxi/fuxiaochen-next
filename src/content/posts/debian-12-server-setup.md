@@ -1,6 +1,6 @@
 ---
 title: 'Debian 12 服务器初始化：从 APT 换源到开发环境配置'
-summary: '在 Debian 12 上用 Nala 筛选 APT 镜像，配置 UTF-8 和上海时区，再安装 Oh My Zsh 并用 mise 批量安装开发工具。'
+summary: '在 Debian 12 上用 Nala 筛选 APT 镜像，配置 UTF-8、上海时区和 Oh My Zsh，再用 mise 安装 Node.js 和 Go，通过 Docker 官方 APT 源安装 Docker Engine 和 Compose。'
 publishedAt: 2026-11-24
 topic: tooling
 tags: [Debian 12, 服务器初始化, APT, Zsh, mise]
@@ -12,7 +12,8 @@ tags: [Debian 12, 服务器初始化, APT, Zsh, mise]
 - **中文乱码**。检查 SSH 会话的字符编码，配置 UTF-8，让终端能正常显示中文。
 - **服务器时区**。有些系统镜像默认使用 UTC，这里把时区设为上海（UTC+8），方便查看本地时间。
 - **Zsh 配置**。安装 Oh My Zsh，启用命令语法高亮（`zsh-syntax-highlighting`）和历史命令自动提示（`zsh-autosuggestions`）。
-- **开发工具安装**。把工具写进 mise 配置，执行一次 `mise install`，装好 Node.js、Go、Docker CLI 和 Docker Compose。
+- **开发工具安装**。用 mise 安装 Node.js 和 Go。
+- **Docker 安装**。通过 Docker 官方 APT 源安装 Docker Engine 和 Compose，检查 systemd 服务并运行测试容器。
 
 全文以 Debian 12 为准，操作以 `root` 用户为例，命令保留 `sudo` 写法。
 
@@ -180,7 +181,7 @@ eval "$(mise activate zsh)"
 
 ### 配置当前用户的默认工具
 
-创建并编辑 `~/.config/mise/config.toml`。这份配置为当前用户提供默认版本，项目也可以通过自己的 `mise.toml` 指定版本。这里让 Node.js 跟随 LTS，Go、Docker CLI 和 Compose 使用各自的 `latest`。需要在多台机器上复用同一版本时，可以填写具体版本号。 [mise 版本配置](https://mise.jdx.dev/dev-tools/versions.html) · [mise 工具注册表](https://mise.jdx.dev/registry.html)
+创建并编辑 `~/.config/mise/config.toml`。这份配置为当前用户提供默认版本，项目也可以通过自己的 `mise.toml` 指定版本。这里让 Node.js 跟随 LTS，Go 使用 `latest`。需要在多台机器上复用同一版本时，可以填写具体版本号。 [mise 版本配置](https://mise.jdx.dev/dev-tools/versions.html) · [mise 工具注册表](https://mise.jdx.dev/registry.html)
 
 ```bash
 mkdir -p ~/.config/mise
@@ -191,33 +192,7 @@ nano ~/.config/mise/config.toml
 [tools]
 node = "lts"
 go = "latest"
-docker-cli = "latest"
-
-[tools.docker-compose]
-version = "latest"
-
-# 将 Compose 注册为当前用户的 Docker CLI 插件
-postinstall = { run = '''
-set -eu
-
-plugin_dir="${DOCKER_CONFIG:-$HOME/.docker}/cli-plugins"
-compose_bin="$MISE_TOOL_INSTALL_PATH/docker-cli-plugin-docker-compose"
-
-if [ ! -x "$compose_bin" ]; then
-  compose_bin="$MISE_TOOL_INSTALL_PATH/docker-compose"
-fi
-
-if [ ! -x "$compose_bin" ]; then
-  printf '%s\n' '找不到 Docker Compose 可执行文件' >&2
-  exit 1
-fi
-
-mkdir -p "$plugin_dir"
-ln -sfn "$compose_bin" "$plugin_dir/docker-compose"
-''', when = "always" }
 ```
-
-`postinstall` 会把 mise 下载的 Compose 链接到 Docker 的用户插件目录，让 `docker compose` 能找到它。如果这个目录里已有通过其他方式安装的 Compose，先确认是否要交给 mise 管理，因为这段配置会替换同名入口。 [mise 安装后命令](https://mise.jdx.dev/dev-tools/#tool-postinstall-commands) · [Docker Compose 插件目录](https://docs.docker.com/compose/install/linux/#install-the-plugin-manually)
 
 ### 按需配置 Node.js 和 npm 镜像
 
@@ -247,8 +222,55 @@ exec zsh
 node --version
 go version
 npm config get registry
-docker --version
-docker compose version
 ```
 
-`docker --version` 和 `docker compose version` 分别验证客户端和 Compose 插件。实际启动容器还需要连接可用的 Docker Engine。运行 `docker version`，可以通过输出中的 `Server` 信息确认连接。 [Docker Engine 的 Debian 安装文档](https://docs.docker.com/engine/install/debian/)
+## 六、通过 Docker 官方 APT 源安装 Docker Engine 和 Compose
+
+Docker 官方 APT 包会安装 `docker.service`、`docker.socket` 和 `containerd.service`，由 systemd 管理本机 Docker 和 containerd。 [Docker Engine 的 Debian 安装文档](https://docs.docker.com/engine/install/debian/#install-using-the-apt-repository)
+
+如果已经按旧版文章用 mise 装过 Docker，从 `~/.config/mise/config.toml` 删除 `docker-cli` 条目和 `[tools.docker-compose]` 段，再重新打开 Zsh。用 `readlink "${DOCKER_CONFIG:-$HOME/.docker}/cli-plugins/docker-compose"` 查看旧的插件链接，确认它指向 mise 安装的 Compose 后，删除该链接，让 Docker 使用 APT 安装的插件。
+
+### 添加官方软件源并安装
+
+```bash
+sudo apt update
+sudo apt install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+sudo tee /etc/apt/sources.list.d/docker.sources >/dev/null <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/debian
+Suites: bookworm
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+### 检查 systemd 服务和开机启动状态
+
+```bash
+sudo systemctl status --no-pager docker.service docker.socket containerd.service
+systemctl is-enabled docker.service docker.socket containerd.service
+```
+
+正常情况下，三个单元的 `Active` 都显示 `active`，`is-enabled` 都输出 `enabled`。如果 Docker 或 containerd 没有启动，或未启用开机启动，可以执行以下命令后再检查状态。 [Docker 的开机启动说明](https://docs.docker.com/engine/install/linux-postinstall/#configure-docker-to-start-on-boot-with-systemd)
+
+```bash
+sudo systemctl enable --now docker.service docker.socket containerd.service
+```
+
+### 验证 Docker Engine 和 Compose
+
+```bash
+sudo docker version
+sudo docker compose version
+sudo docker run --rm hello-world
+```
+
+`docker version` 应同时显示 `Client` 和 `Server`，`docker compose version` 应显示 Compose 版本。首次运行 `hello-world` 时，Docker 会从 Docker Hub 拉取测试镜像。终端打印 `Hello from Docker!` 就表示测试容器成功运行，`--rm` 会在容器退出后删除该容器。
