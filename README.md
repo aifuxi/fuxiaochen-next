@@ -11,11 +11,14 @@
 ```sh
 mise install
 mise run install
+mise exec -- pnpm exec playwright install chromium
 mise run dev:status
 mise run dev
 ```
 
 开发服务默认在后台运行，地址固定为 `http://localhost:27797`。如果 `dev:status` 显示服务已启动，可以直接使用。端口由 [Astro 配置](astro.config.mjs) 指定，占用时启动失败。
+
+Markdown 内的 Mermaid 图表用 Playwright Chromium 生成 SVG，本地预览和构建含图文章时需要安装 Chromium。
 
 | 命令                            | 用途                                       |
 | ------------------------------- | ------------------------------------------ |
@@ -45,11 +48,13 @@ WebStorm 中可通过 mise 任务窗口或项目终端运行这些命令。启�
 
 文件路径决定文章 URL，发布后应保持稳定。`/blog/` 为文章列表首页，每页 10 篇，后续页使用 `/blog/page/2/` 等路径。构建会拒绝发布使用 `page/数字` 路径的文章。
 
+在 Markdown 或 MDX 中用 `mermaid` 围栏写图，并用 `accTitle` 和 `accDescr` 提供图名和文字描述。构建时会为博客的亮色和暗色主题生成 SVG。
+
 ## 代码质量与提交
 
 使用 `mise run check` 运行全项目只读检查。也可以单独运行 `mise run lint` 或 `mise run format:check`。需要写回文件时，使用 `mise run lint:fix` 自动修复 ESLint 问题，使用 `mise run format` 统一格式。
 
-使用 `mise run test:unit` 检查公开内容规则和分页。首次运行浏览器测试前，用 `mise exec -- pnpm exec playwright install chromium` 安装 Chromium，再运行 `mise run test:e2e`。该任务生成生产产物，并在独立的本地预览中检查全文搜索、无 JavaScript 阅读、订阅和 SEO 链接。
+使用 `mise run test:unit` 检查公开内容规则和分页。安装 Chromium 后，用 `mise run test:e2e` 生成生产产物，并在独立的本地预览中检查全文搜索、无 JavaScript 阅读、订阅和 SEO 链接。
 
 Prettier 负责基础排版。ESLint Stylistic 检查块注释前、多行声明与表达式前后，以及语句块后的留白。
 

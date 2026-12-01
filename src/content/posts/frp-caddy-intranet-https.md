@@ -45,9 +45,17 @@ dig +short frp.example.com A
 
 **公网服务器的防火墙要允许入站 TCP `7000`。** 如果云服务器配置了安全组，安全组也要放行 TCP `7000`。内网机器需要能向外连接这个端口。`18080` 仅绑定公网服务器的回环地址，防火墙和安全组无需对外放行。Docker 会为已发布端口设置自己的转发规则，限制来源时要核对规则实际生效的位置，例如云安全组或 Docker 转发链路。[Docker 端口发布](https://docs.docker.com/engine/network/port-publishing/) · [Docker 防火墙规则](https://docs.docker.com/engine/network/packet-filtering-firewalls/)
 
-```text
-业务请求  浏览器 → 公网 Caddy :443 → 127.0.0.1:18080 → frps → frpc → edge:8080
-隧道连接  内网 frpc ── 主动连接 ──→ 公网 frps :7000
+```mermaid
+flowchart TB
+    accTitle: FRP 请求链路
+    accDescr: 浏览器通过 HTTPS 访问公网 Caddy。请求经过回环端口 18080，由 frps 沿隧道转给 frpc，再到内网 Caddy 的 8080 端口。frpc 从内网主动连接公网 frps 的 TCP 7000。内网 Caddy 按域名把请求分给 app 和 api 站点。
+    browser["浏览器"] -->|"HTTPS 443"| caddy["公网 Caddy"]
+    caddy -->|"127.0.0.1:18080"| frps["公网 frps"]
+    frps -->|"沿隧道转发请求"| frpc["内网 frpc"]
+    frpc -.->|"主动连接 · TCP 7000"| frps
+    frpc -->|"HTTP 8080"| edge["内网 Caddy · edge"]
+    edge --> app["app.example.com"]
+    edge --> api["api.example.com"]
 ```
 
 浏览器的 HTTPS 在公网 Caddy 终止。Caddy 把解密后的 HTTP 请求连同原始 `Host` 交给 FRP，内网入口据此区分 `app` 和 `api`。`frpc` 和 `frps` 之间另有一层 FRP TLS。[Caddy 反向代理的请求头处理](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy#defaults) · [FRP TCP 转发](https://gofrp.org/en/docs/features/tcp-udp/)
@@ -237,6 +245,20 @@ login to the server failed: token in login doesn't match token from configuratio
 ```
 
 TCP `7000` 可达只说明该端口能建立连接。两端令牌不一致时，`frpc` 登录失败，业务代理没有注册，公网 Caddy 连不到 `18080` 上的 FRP 代理，于是返回 502。排查时可以按下面的顺序逐跳验证。
+
+```mermaid
+flowchart TB
+    accTitle: 公网访问返回 502 的排查流程
+    accDescr: 先查 TCP 7000 是否可达，再确认 frpc 登录并注册代理。回环端口的健康检查通过后，用业务域名作为 Host 直测内网路由。直测通过后，检查公网 Caddy 的上游地址和日志。
+    port["TCP 7000 可达？<br/>否 → 查 DNS 和端口放行"]
+    proxy["frpc 登录并注册代理？<br/>否 → 查日志和令牌"]
+    health["18080/health 返回 200？<br/>否 → 查 edge 和容器网络"]
+    route["带业务 Host 直测成功？<br/>否 → 查内网域名路由"]
+    port -->|"是"| proxy
+    proxy -->|"是"| health
+    health -->|"是"| route
+    route -->|"是"| caddy["查公网 Caddy 上游和日志"]
+```
 
 1. **内网机器到 `frps`。** 在 `~/frp-private` 运行 `docker compose logs --tail=50 frpc`。看到端口可达后，继续确认登录和代理注册都成功。
 2. **公网服务器到内网入口。** 在公网服务器请求回环端口上的 `/health`，预期返回 `200` 和 `ok`。如果连不上，先看代理注册日志。如果代理注册成功，检查内网机器的 `docker compose ps` 和 `docker compose logs --tail=50 edge`，再核对 `localIP`、`localPort` 和 Docker 网络。

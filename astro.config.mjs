@@ -1,9 +1,11 @@
 // @ts-check
 import { env } from 'node:process'
+import { satteri } from '@astrojs/markdown-satteri'
 import mdx from '@astrojs/mdx'
 import sitemap from '@astrojs/sitemap'
 import vue from '@astrojs/vue'
 import { defineConfig } from 'astro/config'
+import mermaid from './integrations/mermaid.mjs'
 import pagefind from './integrations/pagefind.mjs'
 
 // https://astro.build/config
@@ -11,6 +13,8 @@ export default defineConfig({
   site: env.SITE_URL ?? 'https://fuxiaochen.com',
   integrations: [vue(), mdx(), sitemap(), pagefind()],
   markdown: {
+    processor: satteri({ hastPlugins: [mermaid] }),
+    syntaxHighlight: { type: 'shiki', excludeLangs: ['mermaid'] },
     shikiConfig: {
       themes: { light: 'github-light', dark: 'github-dark' },
       defaultColor: 'dark',

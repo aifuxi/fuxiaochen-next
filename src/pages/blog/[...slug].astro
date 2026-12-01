@@ -343,6 +343,22 @@ const image = cover && { src: (await getImage({ src: cover.image })).src, alt: c
     block-size: auto;
   }
 
+  .article-body :global(.article-diagram) {
+    margin: 1.5em 0;
+  }
+
+  .article-body :global(.article-diagram img) {
+    margin-inline: auto;
+  }
+
+  .article-body :global(.article-diagram-light) {
+    display: var(--blog-light-illustration-display, block);
+  }
+
+  .article-body :global(.article-diagram-dark) {
+    display: var(--blog-dark-illustration-display, none);
+  }
+
   .article-body :global(table) {
     inline-size: 100%;
     margin-block: 1.25em;

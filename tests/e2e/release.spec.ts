@@ -76,6 +76,27 @@ test.describe('禁用 JavaScript', () => {
     await tocLink.click()
     expect(decodeURIComponent(new URL(page.url()).hash)).toBe(anchor && decodeURIComponent(anchor))
   })
+
+  test('Mermaid 图表关闭脚本后随系统主题显示', async ({ page }) => {
+    await page.goto('/blog/frp-caddy-intranet-https/')
+    const diagrams = page.locator('.article-body figure.article-diagram')
+    await expect(diagrams).toHaveCount(2)
+
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme })
+      const images = diagrams.getByRole('img')
+      await expect(images).toHaveCount(2)
+
+      for (const image of await images.all()) {
+        await expect(image).toHaveClass(`article-diagram-${colorScheme}`)
+        await expect(image).toHaveAccessibleName(/7000/)
+
+        await expect
+          .poll(() => image.evaluate((node: HTMLImageElement) => node.naturalWidth))
+          .toBeGreaterThan(0)
+      }
+    }
+  })
 })
 
 test.describe('跟随系统暗色', () => {
