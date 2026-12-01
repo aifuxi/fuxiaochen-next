@@ -12,7 +12,7 @@ tags: [FRP, Caddy, Docker Compose, 内网穿透]
 
 这里的**内网机器**是运行 Web 服务和 `frpc` 的设备。它可以是家里的电脑、公司内网中的服务器，也可以是树莓派。这台设备没有自己的公网 IP，但能主动访问外网。
 
-示例用 `app.example.com` 和 `api.example.com` 访问两个站点，用 `frp.example.com` 建立 FRP 连接。操作时把这三个地址换成自己管理的域名，并将它们的 DNS 记录指向公网服务器。`frp.example.com` 使用纯 DNS 解析，让 `frpc` 直连公网服务器的 TCP `7000`。两台机器都需要 Docker Engine 和 Docker Compose，公网 Caddy 已在宿主机上运行。FRP 两端使用 `v0.66.0`。下面还会用到 `openssl` 生成令牌、`scp` 复制文件，以及 `nc` 和 `curl` 验证连接。
+示例用 `app.example.com` 和 `api.example.com` 访问两个站点，用 `frp.example.com` 建立 FRP 连接。操作时把这三个地址换成自己管理的域名，并将它们的 DNS 记录指向公网服务器。`frp.example.com` 使用纯 DNS 解析，让 `frpc` 直连公网服务器的 TCP `7000`。两台机器都需要 Docker 和 Docker Compose，公网 Caddy 已在宿主机上运行。FRP 两端使用 `v0.66.0`。下面还会用到 `openssl` 生成令牌、`scp` 复制文件，以及 `nc` 和 `curl` 验证连接。
 
 | 端口                         | 用途                                                   |
 | ---------------------------- | ------------------------------------------------------ |
