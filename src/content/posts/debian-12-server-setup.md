@@ -18,6 +18,8 @@ tags: [Debian 12, 服务器初始化, APT, Zsh, mise]
 
 全文以 Debian 12 为准，操作以 `root` 用户为例，命令保留 `sudo` 写法。
 
+> **2026-12-01 更新**　Docker Engine 和 Compose 改用官方 APT 源安装，新增 systemd 服务状态、开机启动和 `hello-world` 验证。按旧版用 mise 安装过的读者，请先看 [从旧版的 mise 安装迁移](#从旧版的-mise-安装迁移)。
+
 ## 一、国内服务器按需更换 APT 镜像
 
 这一章适用于国内服务器。国外服务器可以直接跳到第二章。首次安装软件包前，先更新 APT 软件包索引：
@@ -304,7 +306,3 @@ sudo docker run --rm hello-world
 ```
 
 `command -v docker` 应指向系统安装路径 `/usr/bin/docker`。`docker version` 应同时显示 `Client` 和 `Server`，`docker compose version` 应显示 Compose 版本。首次运行 `hello-world` 时，Docker 会从 Docker Hub 拉取测试镜像。终端打印 `Hello from Docker!` 就表示测试容器成功运行，`--rm` 会在容器退出后删除该容器。
-
-## 更新记录
-
-- **2026-12-01**　Docker Engine 和 Compose 改用 Docker 官方 APT 源安装。补充从旧版 mise 安装迁移的命令，以及 systemd 服务、开机启动和 `hello-world` 的验证步骤。
