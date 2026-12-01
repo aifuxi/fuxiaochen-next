@@ -2,6 +2,7 @@
 title: 'Debian 12 服务器初始化：从 APT 换源到开发环境配置'
 summary: '在 Debian 12 上用 Nala 筛选 APT 镜像，配置 UTF-8、上海时区和 Oh My Zsh，再用 mise 安装 Node.js 和 Go，通过 Docker 官方 APT 源安装 Docker Engine 和 Compose。'
 publishedAt: 2026-11-24
+updatedAt: 2026-12-01
 topic: tooling
 tags: [Debian 12, 服务器初始化, APT, Zsh, mise]
 ---
@@ -228,7 +229,35 @@ npm config get registry
 
 Docker 官方 APT 包会安装 `docker.service`、`docker.socket` 和 `containerd.service`，由 systemd 管理本机 Docker 和 containerd。 [Docker Engine 的 Debian 安装文档](https://docs.docker.com/engine/install/debian/#install-using-the-apt-repository)
 
-如果已经按旧版文章用 mise 装过 Docker，从 `~/.config/mise/config.toml` 删除 `docker-cli` 条目和 `[tools.docker-compose]` 段，再重新打开 Zsh。用 `readlink "${DOCKER_CONFIG:-$HOME/.docker}/cli-plugins/docker-compose"` 查看旧的插件链接，确认它指向 mise 安装的 Compose 后，删除该链接，让 Docker 使用 APT 安装的插件。
+### 从旧版的 mise 安装迁移
+
+如果之前按本文用 mise 安装过 Docker 和 Compose，用当时的账号执行下面三步。首次安装可直接跳到 [添加官方软件源并安装](#添加官方软件源并安装)。
+
+1. 从 mise 的全局配置中移除 `docker-cli` 和 `docker-compose`。`--no-prune` 会保留已经下载的工具文件。 [mise unuse 命令文档](https://mise.jdx.dev/cli/unuse.html)
+
+   ```bash
+   cd ~
+   mise unuse --global --no-prune docker-cli docker-compose
+   ```
+
+2. 查看旧版添加的 Compose 插件链接。默认情况下，旧链接的目标位于 `~/.local/share/mise/installs/docker-compose/` 下。
+
+   ```bash
+   compose_link="${DOCKER_CONFIG:-$HOME/.docker}/cli-plugins/docker-compose"
+   readlink -- "$compose_link"
+   ```
+
+   仅当输出确认该链接指向 mise 安装的 Compose 时，在同一个终端删除它。没有输出或指向其他安装时，跳过删除。
+
+   ```bash
+   rm -- "$compose_link"
+   ```
+
+3. 重新加载 Zsh 会话，再继续下一节安装 Docker 官方 APT 包。
+
+   ```bash
+   exec zsh
+   ```
 
 ### 添加官方软件源并安装
 
@@ -268,9 +297,14 @@ sudo systemctl enable --now docker.service docker.socket containerd.service
 ### 验证 Docker Engine 和 Compose
 
 ```bash
+command -v docker
 sudo docker version
 sudo docker compose version
 sudo docker run --rm hello-world
 ```
 
-`docker version` 应同时显示 `Client` 和 `Server`，`docker compose version` 应显示 Compose 版本。首次运行 `hello-world` 时，Docker 会从 Docker Hub 拉取测试镜像。终端打印 `Hello from Docker!` 就表示测试容器成功运行，`--rm` 会在容器退出后删除该容器。
+`command -v docker` 应指向系统安装路径 `/usr/bin/docker`。`docker version` 应同时显示 `Client` 和 `Server`，`docker compose version` 应显示 Compose 版本。首次运行 `hello-world` 时，Docker 会从 Docker Hub 拉取测试镜像。终端打印 `Hello from Docker!` 就表示测试容器成功运行，`--rm` 会在容器退出后删除该容器。
+
+## 更新记录
+
+- **2026-12-01**　Docker Engine 和 Compose 改用 Docker 官方 APT 源安装。补充从旧版 mise 安装迁移的命令，以及 systemd 服务、开机启动和 `hello-world` 的验证步骤。
