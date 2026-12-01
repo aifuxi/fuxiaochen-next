@@ -6,7 +6,7 @@ updatedAt: 2026-12-01
 topic: tooling
 tags: [Debian 12, 服务器初始化, APT, Zsh, mise]
 cover:
-  image: ./images/debian-12-setup-diagram.webp
+  image: ./images/debian-12-setup-overview.webp
   alt: 'Debian 12 终端连向软件源服务器、时钟与语言设置图标，以及开发工具箱'
 ---
 
