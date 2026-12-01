@@ -6,8 +6,8 @@ updatedAt: 2026-12-01
 topic: tooling
 tags: [Debian 12, 服务器初始化, APT, Zsh, mise]
 cover:
-  image: ./images/debian-12-server-cover.webp
-  alt: 'Debian 红色旋涡标志，右侧为 Debian 12 服务器初始化标题'
+  image: ./images/debian-12-editorial.webp
+  alt: 'Debian 12 服务器初始化标题，右侧是环绕着细线的 Debian 红色旋涡标志'
 ---
 
 我的服务器运行的是 **Debian 12（Bookworm）**。这篇文章记录了新系统装好后，我用到的几项配置：
