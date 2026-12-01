@@ -5,6 +5,9 @@ publishedAt: 2026-11-24
 updatedAt: 2026-12-01
 topic: tooling
 tags: [Debian 12, 服务器初始化, APT, Zsh, mise]
+cover:
+  image: ./images/debian-12-server-setup.webp
+  alt: 'Debian 12 终端旁的服务器组、时钟、中文字符和工具箱，分别代表软件源、时区、语言和开发环境配置'
 ---
 
 我的服务器运行的是 **Debian 12（Bookworm）**。这篇文章记录了新系统装好后，我用到的几项配置：

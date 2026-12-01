@@ -94,6 +94,7 @@ const navigation = [
         <meta property="og:url" content={canonical.href} />
         <meta property="og:image" content={imageUrl} />
         <meta property="og:image:alt" content={image.alt} />
+        {article?.image && <meta name="robots" content="max-image-preview:large" />}
         {article && <meta property="article:published_time" content={article.publishedAt} />}
         {article?.updatedAt && (
           <meta property="article:modified_time" content={article.updatedAt} />

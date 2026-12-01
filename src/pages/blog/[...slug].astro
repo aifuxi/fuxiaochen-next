@@ -61,7 +61,13 @@ const image = cover && { src: (await getImage({ src: cover.image })).src, alt: c
         <Paragraph type="secondary">{summary}</Paragraph>
         {tags.length > 0 && <TagLinks tags={tags} />}
         {cover && (
-          <Image class="article-cover" src={cover.image} alt={cover.alt} layout="constrained" />
+          <Image
+            class="article-cover"
+            src={cover.image}
+            alt={cover.alt}
+            layout="constrained"
+            priority
+          />
         )}
       </header>
       {sections.length > 0 && (

@@ -3,6 +3,7 @@
 ## 搜索可见性
 
 - 用 Astro 布局或统一 SEO 组件输出唯一的页面标题、摘要、canonical、Open Graph 和适用的 JSON-LD。文章用 `BlogPosting`，结构化数据与页面内容一致。
+- 有封面的公开文章输出 `max-image-preview:large`，并让 `og:image` 和 `BlogPosting.image` 指向同一张可公开访问的封面。
 - 维护 sitemap、`robots.txt` 和 RSS。部署前确认生产域名，构建后检查 canonical、订阅链接和 sitemap 指向同一域名。
 - 草稿不进入公开页面、站点地图、RSS 或 Pagefind 索引。Pagefind 优先索引文章正文和必要元数据，排除导航等重复内容。
 - 检查构建产物。关闭 JavaScript 后，文章标题、正文、主要导航和可抓取的普通链接应正常呈现。

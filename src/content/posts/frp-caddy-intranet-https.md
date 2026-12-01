@@ -4,6 +4,9 @@ summary: '在公网服务器用 Caddy 管理 HTTPS，通过一条 FRP TCP 隧道
 publishedAt: 2026-12-01
 topic: tooling
 tags: [FRP, Caddy, Docker Compose, 内网穿透]
+cover:
+  image: ./images/frp-caddy-intranet-https.webp
+  alt: '浏览器通过 HTTPS 访问公网 Caddy，请求经 FRP 隧道到达内网网关，再分流到 app 和 api 站点'
 ---
 
 如果公网服务器已经用 Caddy 托管网站，可以沿用现有 HTTPS 入口，通过一条 FRP TCP 隧道接入两个内网站点。
