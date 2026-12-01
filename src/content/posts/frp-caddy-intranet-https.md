@@ -6,7 +6,7 @@ topic: tooling
 tags: [FRP, Caddy, Docker Compose, 内网穿透]
 ---
 
-公网服务器已经用 Caddy 跑着几个网站。我想借这个入口，把另一台内网机器上的 Web 服务也接出来。公网 Caddy 继续接收 `80/443` 上的请求并管理证书，内网的 `frpc` 主动连接公网的 `frps`。两个站点共用一条 FRP TCP 隧道，到内网后再按域名分流。
+如果公网服务器已经用 Caddy 托管网站，可以沿用现有入口，让内网机器上的 Web 服务也能通过 HTTPS 访问。公网 Caddy 继续接收 `80/443` 上的请求并管理证书，内网的 `frpc` 主动连接公网的 `frps`。两个站点共用一条 FRP TCP 隧道，请求到达内网后再按域名分流。
 
 ## 一、准备域名、端口和两台机器
 
@@ -206,13 +206,13 @@ curl -fsS --max-time 10 https://api.example.com/
 
 ## 五、排查 502 从哪一跳开始
 
-我遇到过多个业务域名同时返回 `502 Bad Gateway` 的情况。在内网机器执行 `nc`，公网的 TCP `7000` 能连通。`frpc` 日志给出了真正的故障原因。
+一次部署中，多个业务域名同时返回 `502 Bad Gateway`。在内网机器上用 `nc` 测试时，公网服务器的 TCP `7000` 可以连通。`frpc` 日志记录了下面的认证错误。
 
 ```text
 login to the server failed: token in login doesn't match token from configuration
 ```
 
-TCP `7000` 可达只说明该端口能建立连接。两端令牌不一致时，`frpc` 登录失败，业务代理没有注册，公网 Caddy 连不到 `18080` 上的 FRP 代理，于是返回 502。我按下面的顺序逐跳检查。
+TCP `7000` 可达只说明该端口能建立连接。两端令牌不一致时，`frpc` 登录失败，业务代理没有注册，公网 Caddy 连不到 `18080` 上的 FRP 代理，于是返回 502。排查时可以按下面的顺序逐跳验证。
 
 1. **内网机器到 `frps`。** 在 `~/frp-private` 运行 `docker compose logs --tail=50 frpc`。看到端口可达后，继续确认登录和代理注册都成功。
 2. **公网服务器到内网入口。** 在公网服务器请求回环端口上的 `/health`，预期返回 `200` 和 `ok`。如果连不上，先看代理注册日志。如果代理注册成功，检查内网机器的 `docker compose ps` 和 `docker compose logs --tail=50 edge`，再核对 `localIP`、`localPort` 和 Docker 网络。
