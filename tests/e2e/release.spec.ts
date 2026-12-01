@@ -30,7 +30,8 @@ test('可用键盘搜索正文、进入结果并关闭弹窗', async ({ page }) 
   const input = dialog.getByRole('textbox', { name: '搜索关键词' })
   await expect(input).toBeFocused()
   await expect(dialog.getByRole('status')).toContainText('输入关键词')
-  await input.fill('zzznosuchentry')
+  // 精确查询避免 Pagefind 回退到已索引的短前缀。
+  await input.fill('"zzznosuchentry"')
   await expect(dialog.getByRole('status')).toHaveText('未找到文章，试试其他关键词。')
   await input.fill(article.bodyQuery)
 
