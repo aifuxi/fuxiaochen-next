@@ -204,23 +204,25 @@ mkdir -p ~/.config/mise
 nano ~/.config/mise/config.toml
 ```
 
+将下面的完整配置复制到文件中并保存。文件已有配置时，把示例中的配置项合并到对应的节。
+
 ```toml
 [tools]
 node = "lts"
 go = "latest"
+
+# 按需启用 Node.js 下载镜像
+# [settings.node]
+# mirror_url = "https://npmmirror.com/mirrors/node/"
+
+# 按需启用 npm 依赖下载镜像
+# [env]
+# NPM_CONFIG_REGISTRY = "https://registry.npmmirror.com/"
 ```
 
 ### 按需配置 Node.js 和 npm 镜像
 
-如果下载较慢，可以把下面的配置加到同一个文件里。`mirror_url` 用于下载 Node.js 本体，`NPM_CONFIG_REGISTRY` 指定 npm 查询和下载依赖时使用的 registry。两项可以分别配置。 [mise 的 Node.js 镜像设置](https://mise.jdx.dev/configuration/settings.html#node-mirror-url) · [npm 配置文档](https://docs.npmjs.com/cli/v11/using-npm/config/#environment-variables) · [npmmirror](https://npmmirror.com/)
-
-```toml
-[settings.node]
-mirror_url = "https://npmmirror.com/mirrors/node/"
-
-[env]
-NPM_CONFIG_REGISTRY = "https://registry.npmmirror.com/"
-```
+上面的两项镜像设置可分别启用。需要切换镜像时，去掉对应节标题和配置项开头的 `#`。`mirror_url` 用于下载 Node.js 本体，`NPM_CONFIG_REGISTRY` 指定 npm 查询和下载依赖时使用的 registry。 [mise 的 Node.js 镜像设置](https://mise.jdx.dev/configuration/settings.html#node-mirror-url) · [npm 配置文档](https://docs.npmjs.com/cli/v11/using-npm/config/#environment-variables) · [npmmirror](https://npmmirror.com/)
 
 ### 安装并验证
 
