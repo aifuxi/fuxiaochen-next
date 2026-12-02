@@ -40,9 +40,11 @@ sudo apt update
 ### 用 Nala 测速并选择镜像
 
 ```bash
-sudo apt install nala
+sudo apt install -y nala
 sudo nala fetch -c CN
 ```
+
+> 如果首次执行 `sudo nala fetch -c CN` 时遇到 `Error: unable to connect to https://launchpad.net/ubuntu/+archivemirrors-rss`，可以尝试重新执行一次。一次实测中，第二次执行成功。
 
 Nala 会自动识别当前系统和发行版本，`-c CN` 将候选镜像限定在国内。测速结束后，查看 **Fastest Mirrors** 表格。`Index` 是镜像编号，`Score` 是下载 `Release` 文件所用的毫秒数，数值越小表示本次下载用时越短。 [Debian 12 的 Nala 手册](https://manpages.debian.org/bookworm/nala/nala-fetch.8.en.html)
 
