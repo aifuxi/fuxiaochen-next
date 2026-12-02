@@ -197,7 +197,7 @@ eval "$(mise activate zsh)"
 
 ### 配置当前用户的默认工具
 
-创建并编辑 `~/.config/mise/config.toml`。这份配置为当前用户提供默认版本，项目也可以通过自己的 `mise.toml` 指定版本。这里让 Node.js 跟随 LTS，Go 使用 `latest`。需要在多台机器上复用同一版本时，可以填写具体版本号。 [mise 版本配置](https://mise.jdx.dev/dev-tools/versions.html) · [mise 工具注册表](https://mise.jdx.dev/registry.html)
+创建并编辑 `~/.config/mise/config.toml`。这是当前用户的全局配置，项目可以通过自己的 `mise.toml` 覆盖工具版本。这里让 Node.js 跟随 LTS，Go 使用 `latest`。需要在多台机器上复用同一版本时，可以填写具体版本号。 [mise 版本配置](https://mise.jdx.dev/dev-tools/versions.html) · [mise 工具注册表](https://mise.jdx.dev/registry.html)
 
 ```bash
 mkdir -p ~/.config/mise
@@ -226,15 +226,14 @@ go = "latest"
 
 ### 安装并验证
 
-回到主目录，执行一次 `mise install` 安装配置里的工具，再重新打开 Zsh：
+在 Zsh 中运行 `mise install`，按配置安装 Node.js 和 Go。如果当前项目有自己的 mise 配置，请在项目目录之外执行，以免项目配置覆盖全局版本。安装后，`source ~/.zshrc` 会在当前会话中加载前面添加的 mise 激活设置。 [mise install 文档](https://mise.jdx.dev/cli/install.html)
 
-```bash
-cd ~
+```zsh
 mise install
-exec zsh
+source ~/.zshrc
 ```
 
-检查工具能否在当前 Shell 中找到：
+在同一个会话中检查工具版本和 npm registry：
 
 ```bash
 node --version
