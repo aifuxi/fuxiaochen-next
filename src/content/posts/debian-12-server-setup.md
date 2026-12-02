@@ -105,6 +105,8 @@ sudo locale-gen && sudo update-locale LANG=en_US.UTF-8
 
 这组命令会保留 `/etc/locale.gen` 中已有的条目，仅在 `en_US.UTF-8` 尚未启用时追加一行。生成成功后，`update-locale` 会把 `LANG=en_US.UTF-8` 写入 `/etc/default/locale`。 [Debian 12 的 `locale-gen` 手册](https://manpages.debian.org/bookworm/locales/locale-gen.8.en.html) · [Debian 12 的 `update-locale` 手册](https://manpages.debian.org/bookworm/locales/update-locale.8.en.html)
 
+`DEBIAN_FRONTEND=noninteractive` 让 Debconf 以非交互方式配置软件包，Ubuntu 也支持这个设置。这组 Locale 命令已在 Ubuntu 22.04、24.04 和 26.04 LTS 容器中验证。 [Debconf 手册](https://manpages.debian.org/bookworm/debconf-doc/debconf.7.en.html)
+
 退出 SSH 并重新连接，再检查新会话：
 
 ```bash
