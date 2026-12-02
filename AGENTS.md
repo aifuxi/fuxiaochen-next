@@ -12,6 +12,13 @@
 - 升级需经用户明确授权。安装前确认六个包的相同版本均已发布，统一更新并提交锁文件，重新验收 SSG、SSR、Hydration 和样式。
 - 查组件时从已安装版本的 `package.json`、`exports` 和公开类型入手，核对实际版本的 props、事件和插槽。参考同版本源码、示例及 [Semi UI Vue Skill](https://github.com/aifuxi/semi-ui-vue/tree/%40aifuxi/semi-ui-vue%402.3.0/skills/semi-ui-vue)，禁止猜测组件 API。
 
+## 文章写作与定稿
+
+撰写或修改本仓库的任何文章时，必须遵守以下两条规则。
+
+- 正文只保留对读者有用的链接。仅供作者自己查阅的链接不得放入正文。
+- 定稿前必须通读全文，删除只写给作者自己的备注，例如提醒自己去哪里验证某项内容的提示。
+
 ## 开发与验证
 
 - 用 [mise.toml](mise.toml) 统一工具版本和任务入口。启动前先运行 `mise run dev:status` 或检查 WebStorm 的运行会话，已运行时直接复用。
