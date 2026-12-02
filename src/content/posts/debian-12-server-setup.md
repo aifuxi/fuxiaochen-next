@@ -91,15 +91,19 @@ locale charmap
 locale -a
 ```
 
-更新软件包索引、安装 `locales`，再打开系统配置菜单：
+安装 `locales`，生成 `en_US.UTF-8` 并将其设为系统默认值：
 
 ```bash
 sudo apt update
-sudo apt install -y locales
-sudo dpkg-reconfigure locales
+sudo DEBIAN_FRONTEND=noninteractive apt install -y locales
+
+if ! grep -Eq '^[[:space:]]*en_US\.UTF-8[[:space:]]+UTF-8[[:space:]]*$' /etc/locale.gen; then
+  printf '%s\n' 'en_US.UTF-8 UTF-8' | sudo tee -a /etc/locale.gen >/dev/null
+fi
+sudo locale-gen && sudo update-locale LANG=en_US.UTF-8
 ```
 
-在列表中按空格勾选 `en_US.UTF-8 UTF-8`，然后在默认 Locale 的菜单里选择 `en_US.UTF-8`。这个流程会生成所选的 Locale，并保存系统默认值。 [Debian 的 Locale 配置指南](https://www.debian.org/doc/manuals/debian-reference/ch08.en.html)
+这组命令会保留 `/etc/locale.gen` 中已有的条目，仅在 `en_US.UTF-8` 尚未启用时追加一行。生成成功后，`update-locale` 会把 `LANG=en_US.UTF-8` 写入 `/etc/default/locale`。 [Debian 12 的 `locale-gen` 手册](https://manpages.debian.org/bookworm/locales/locale-gen.8.en.html) · [Debian 12 的 `update-locale` 手册](https://manpages.debian.org/bookworm/locales/update-locale.8.en.html)
 
 退出 SSH 并重新连接，再检查新会话：
 
