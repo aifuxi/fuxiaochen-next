@@ -246,7 +246,7 @@ Docker 官方 APT 包会安装 `docker.service`、`docker.socket` 和 `container
 
 ### 从旧版的 mise 安装迁移
 
-如果之前按本文用 mise 安装过 Docker 和 Compose，用当时的账号执行下面三步。首次安装可直接跳到 [添加官方软件源并安装](#添加官方软件源并安装)。
+如果曾在这台服务器上按本文旧版用 mise 安装 Docker CLI 和 Compose，请用当时的账号执行下面三步。如果这台服务器上没有这类旧版安装，可以跳过本节，直接进入 [添加官方软件源并安装](#添加官方软件源并安装)。
 
 1. 从 mise 的全局配置中移除 `docker-cli` 和 `docker-compose`。`--no-prune` 会保留已经下载的工具文件。 [mise unuse 命令文档](https://mise.jdx.dev/cli/unuse.html)
 
