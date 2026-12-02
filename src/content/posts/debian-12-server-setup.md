@@ -2,7 +2,7 @@
 title: 'Debian 12 服务器初始化：从 APT 换源到开发环境配置'
 summary: '在 Debian 12 上用 Nala 筛选 APT 镜像，配置 UTF-8、上海时区和 Oh My Zsh，再用 mise 安装 Node.js 和 Go，通过 Docker 官方 APT 源安装 Docker Engine 和 Compose。'
 publishedAt: 2026-11-24
-updatedAt: 2026-12-01
+updatedAt: 2026-12-02
 topic: tooling
 tags: [Debian 12, 服务器初始化, APT, Zsh, mise]
 cover:
@@ -20,6 +20,8 @@ cover:
 - **Docker 安装**。通过 Docker 官方 APT 源安装 Docker Engine 和 Compose，检查 systemd 服务并运行测试容器。
 
 全文以 Debian 12 为准，操作以 `root` 用户为例，命令保留 `sudo` 写法。
+
+> **2026-12-02 更新**　Nala 安装默认自动确认，并补充镜像测速连接失败时的重试提示。Locale 改为非交互式配置，补充 Oh My Zsh 的默认登录 Shell 选择说明。mise 的全局配置可整段复制，安装工具后可在当前 Zsh 会话中激活 mise。
 
 > **2026-12-01 更新**　Docker Engine 和 Compose 改用官方 APT 源安装，新增 systemd 服务状态、开机启动和 `hello-world` 验证。按旧版用 mise 安装过的读者，请先看 [从旧版的 mise 安装迁移](#从旧版的-mise-安装迁移)。
 

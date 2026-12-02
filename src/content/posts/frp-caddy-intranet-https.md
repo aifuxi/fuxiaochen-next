@@ -2,6 +2,7 @@
 title: 'FRP 内网穿透实战：用 Caddy 为多个内网站点提供 HTTPS'
 summary: '在公网服务器用 Caddy 管理 HTTPS，通过一条 FRP TCP 隧道接入两个内网站点。附两台机器的 Docker Compose 配置、端口要求和 502 排查步骤。'
 publishedAt: 2026-12-01
+updatedAt: 2026-12-02
 topic: tooling
 tags: [FRP, Caddy, Docker Compose, 内网穿透]
 cover:
