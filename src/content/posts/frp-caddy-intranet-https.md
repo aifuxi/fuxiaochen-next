@@ -24,7 +24,7 @@ flowchart TB
     edge --> api["api.example.com"]
 ```
 
-浏览器的 HTTPS 在公网 Caddy 终止。Caddy 把解密后的 HTTP 请求连同原始 `Host` 交给 FRP，内网入口据此区分 `app` 和 `api`。`frpc` 和 `frps` 之间另有一层 FRP TLS。[Caddy 反向代理的请求头处理](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy#defaults) · [FRP TCP 转发](https://gofrp.org/en/docs/features/tcp-udp/)
+浏览器的 HTTPS 在公网 Caddy 终止。Caddy 把解密后的 HTTP 请求连同原始 `Host` 交给 FRP，内网入口据此区分 `app` 和 `api`。`frpc` 和 `frps` 之间另有一层 FRP TLS。
 
 ## 一、准备域名、端口和两台机器
 
@@ -34,7 +34,7 @@ flowchart TB
 
 ### 配置 DNS 解析
 
-在 DNS 管理面板，为下面三个域名各添加一条 `A` 记录。在这套部署里，Caddy 和 `frps` 都运行在同一台公网服务器上，所以三条记录都填这台服务器的公网 IPv4 地址。实际配置时，将表中的域名换成自己管理的域名，将 `203.0.113.10` 换成公网服务器的实际 IP。[RFC 5737 示例地址](https://datatracker.ietf.org/doc/html/rfc5737#section-3)
+在 DNS 管理面板，为下面三个域名各添加一条 `A` 记录。在这套部署里，Caddy 和 `frps` 都运行在同一台公网服务器上，所以三条记录都填这台服务器的公网 IPv4 地址。实际配置时，将表中的域名换成自己管理的域名，将 `203.0.113.10` 换成公网服务器的实际 IP。
 
 | 域名              | `A` 记录值     | 请求入口                         |
 | ----------------- | -------------- | -------------------------------- |
@@ -42,7 +42,7 @@ flowchart TB
 | `api.example.com` | `203.0.113.10` | 公网 Caddy 接收 `api` 的请求     |
 | `frp.example.com` | `203.0.113.10` | 内网 `frpc` 连接公网 `frps:7000` |
 
-如果面板的记录名称会自动追加根域名，名称分别填 `app`、`api` 和 `frp`。如果服务商提供代理开关，按这套直连配置将三条记录设为「仅 DNS」。这样查询会返回公网服务器的实际 IP，内网 `frpc` 也能直连 TCP `7000`。[Cloudflare 代理状态说明](https://developers.cloudflare.com/dns/proxy-status/)
+如果面板的记录名称会自动追加根域名，名称分别填 `app`、`api` 和 `frp`。如果服务商提供代理开关，按这套直连配置将三条记录设为「仅 DNS」。这样查询会返回公网服务器的实际 IP，内网 `frpc` 也能直连 TCP `7000`。 [Cloudflare 代理状态说明](https://developers.cloudflare.com/dns/proxy-status/)
 
 添加 DNS 记录后，后面的配置和验证命令也要换成相同的实际域名。
 
@@ -67,7 +67,7 @@ dig +short frp.example.com A
 | 公网服务器 `127.0.0.1:18080` | 公网 Caddy 访问 FRP 转发端口                           |
 | 内网 Docker 网络 `8080`      | `frpc` 把 HTTP 请求交给内网 Caddy，由它按域名分流      |
 
-**公网服务器的防火墙要允许入站 TCP `7000`。** 如果云服务器配置了安全组，安全组也要放行 TCP `7000`。内网机器需要能向外连接这个端口。`18080` 仅绑定公网服务器的回环地址，防火墙和安全组无需对外放行。Docker 会为已发布端口设置自己的转发规则，限制来源时要核对规则实际生效的位置，例如云安全组或 Docker 转发链路。[Docker 端口发布](https://docs.docker.com/engine/network/port-publishing/) · [Docker 防火墙规则](https://docs.docker.com/engine/network/packet-filtering-firewalls/)
+**公网服务器的防火墙要允许入站 TCP `7000`。** 如果云服务器配置了安全组，安全组也要放行 TCP `7000`。内网机器需要能向外连接这个端口。`18080` 仅绑定公网服务器的回环地址，防火墙和安全组无需对外放行。Docker 会为已发布端口设置自己的转发规则，限制来源时要核对规则实际生效的位置，例如云安全组或 Docker 转发链路。 [Docker 防火墙规则](https://docs.docker.com/engine/network/packet-filtering-firewalls/)
 
 ## 二、在公网服务器启动 frps
 
@@ -117,7 +117,7 @@ auth.tokenSource.file.path = "/run/secrets/frp_token"
 transport.tls.force = true
 ```
 
-后面配置内网机器时，以这里生成的 `~/frp-public/frp-token` 为准。`frpc` 默认不校验 `frps` 的证书。需要校验服务器身份时，可为 FRP 单独配置服务端证书和客户端信任的 CA。[FRP 端口限制](https://gofrp.org/en/docs/features/common/server-manage/#port-whitelist) · [文件令牌](https://gofrp.org/en/docs/features/common/authentication/#loading-token-from-file) · [FRP TLS](https://gofrp.org/en/docs/features/common/network/network-tls/)
+后面配置内网机器时，以这里生成的 `~/frp-public/frp-token` 为准。`frpc` 默认不校验 `frps` 的证书。需要校验服务器身份时，可为 FRP 单独配置服务端证书和客户端信任的 CA。 [FRP TLS](https://gofrp.org/en/docs/features/common/network/network-tls/)
 
 ```bash
 # 在公网服务器进入保存 compose.yaml 和 frps.toml 的目录。
@@ -144,7 +144,7 @@ nc -vz frp.example.com 7000
 
 ## 三、在内网机器启动示例站点和 frpc
 
-在内网机器创建 `~/frp-private`，把下面三个文件放进去。`edge` 是一个内网 Caddy 容器，两个示例域名各返回一段文本，便于验证分流。它和 `frpc` 共用 Compose 默认网络，所以 `frpc` 可以通过服务名 `edge` 访问 `8080`。[Compose 网络与服务发现](https://docs.docker.com/compose/how-tos/networking/)
+在内网机器创建 `~/frp-private`，把下面三个文件放进去。`edge` 是一个内网 Caddy 容器，两个示例域名各返回一段文本，便于验证分流。它和 `frpc` 共用 Compose 默认网络，所以 `frpc` 可以通过服务名 `edge` 访问 `8080`。
 
 `compose.yaml`
 
@@ -268,7 +268,7 @@ app.example.com, api.example.com {
 }
 ```
 
-域名解析和公网入口就绪后，Caddy 会自动申请并续期证书。下面以 `/etc/caddy/Caddyfile` 和 systemd 的 `caddy` 服务为例，先校验完整配置，再重载。[Caddy 自动 HTTPS](https://caddyserver.com/docs/automatic-https)
+域名解析和公网入口就绪后，Caddy 会自动申请并续期证书。下面以 `/etc/caddy/Caddyfile` 和 systemd 的 `caddy` 服务为例，先校验完整配置，再重载。
 
 ```bash
 # 按 Caddyfile 格式校验公网 Caddy 的完整配置，&& 确保校验通过才重载服务。
@@ -288,7 +288,7 @@ curl -fsS --max-time 10 https://api.example.com/
 
 ## 五、接入实际的 Web 服务
 
-两个示例站点通过 HTTPS 验证后，可以把内网 Caddy 的固定响应换成实际应用。这里假设应用的 Compose 服务名是 `app` 和 `api`，容器内的 HTTP 端口分别是 `3000` 和 `8000`。在内网 `Caddyfile` 中更新两个业务站点块，保留原来的 `/health` 检查。`frpc` 继续把请求转给 `edge:8080`，由内网 Caddy 根据域名选择上游。[Caddy `reverse_proxy` 配置](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy)
+两个示例站点通过 HTTPS 验证后，可以把内网 Caddy 的固定响应换成实际应用。这里假设应用的 Compose 服务名是 `app` 和 `api`，容器内的 HTTP 端口分别是 `3000` 和 `8000`。在内网 `Caddyfile` 中更新两个业务站点块，保留原来的 `/health` 检查。`frpc` 继续把请求转给 `edge:8080`，由内网 Caddy 根据域名选择上游。
 
 ```text
 http://app.example.com:8080 {
@@ -302,7 +302,7 @@ http://api.example.com:8080 {
 }
 ```
 
-应用和 `edge` 在同一个 Compose 项目的默认网络中时，可以直接使用上面的服务名和容器端口。如果应用由其他 Compose 项目运行，在内网机器上配置一张共享网络。[Docker Compose 跨项目网络](https://docs.docker.com/compose/how-tos/networking/#connecting-multiple-compose-projects)
+应用和 `edge` 在同一个 Compose 项目的默认网络中时，可以直接使用上面的服务名和容器端口。如果应用由其他 Compose 项目运行，在内网机器上配置一张共享网络。 [Docker Compose 跨项目网络](https://docs.docker.com/compose/how-tos/networking/#connecting-multiple-compose-projects)
 
 1. 用 `docker network create frp-backends` 创建共享网络。
 2. 在各项目的顶层 `networks` 中声明 `frp-backends`，并设置 `external: true`。
@@ -371,11 +371,11 @@ docker compose up -d --force-recreate frpc
 docker compose logs --tail=30 frpc
 ```
 
-如果公网服务器上的令牌文件也改过，先在公网服务器的 `~/frp-public` 执行 `docker compose up -d --force-recreate frps`，再重建内网 `frpc`。FRP 在加载配置时读取令牌，重建公网 `frps` 会暂时断开它承载的隧道。等登录和代理注册日志恢复正常，再复测 `/health` 和两个 HTTPS 地址。[FRP 文件令牌的加载行为](https://gofrp.org/en/docs/features/common/authentication/#loading-token-from-file)
+如果公网服务器上的令牌文件也改过，先在公网服务器的 `~/frp-public` 执行 `docker compose up -d --force-recreate frps`，再重建内网 `frpc`。FRP 在加载配置时读取令牌，重建公网 `frps` 会暂时断开它承载的隧道。等登录和代理注册日志恢复正常，再复测 `/health` 和两个 HTTPS 地址。
 
 ### HTTPS 证书申请失败
 
-如果公网 Caddy 已重载，但 `curl` 报 TLS 握手或证书校验错误，先从外部机器查询两个业务域名的 `A` 和 `AAAA` 记录。`A` 应返回公网服务器的 IPv4 地址。如果有 `AAAA`，确认它也指向这台服务器，并能通过 IPv6 访问 Caddy。只用 IPv4 部署时，清理仍指向旧服务器的 `AAAA` 记录。[Caddy 的 ACME 验证方式](https://caddyserver.com/docs/automatic-https#acme-challenges)
+如果公网 Caddy 已重载，但 `curl` 报 TLS 握手或证书校验错误，先从外部机器查询两个业务域名的 `A` 和 `AAAA` 记录。`A` 应返回公网服务器的 IPv4 地址。如果有 `AAAA`，确认它也指向这台服务器，并能通过 IPv6 访问 Caddy。只用 IPv4 部署时，清理仍指向旧服务器的 `AAAA` 记录。 [Caddy 的 ACME 验证方式](https://caddyserver.com/docs/automatic-https#acme-challenges)
 
 ```bash
 # 对两个业务域名分别查询 IPv4（A）和 IPv6（AAAA）记录。
