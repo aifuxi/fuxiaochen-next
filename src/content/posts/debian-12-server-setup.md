@@ -33,7 +33,7 @@ sudo apt update
 
 ### 检查现有软件源
 
-使用云服务厂商提供的公共系统镜像时，通常可以直接使用厂商配置好的软件源。例如，阿里云 ECS 的公共镜像默认使用阿里云内网软件源，腾讯云 CVM 通常在实例首次启动时通过 Cloud-Init 配置软件源。如果更新索引时现有源访问稳定，就可以跳到第二章。 [阿里云软件源文档](https://help.aliyun.com/zh/ecs/user-guide/manage-and-use-linux-software-repositories) · [腾讯云 Cloud-Init 文档](https://cloud.tencent.com/document/faq/213/19670)
+使用云服务厂商提供的公共系统镜像时，通常可以直接使用厂商配置好的软件源。例如，阿里云 ECS 的公共镜像默认使用阿里云内网软件源，腾讯云 CVM 通常在实例首次启动时通过 Cloud-Init 配置软件源。如果更新索引时现有源访问稳定，就可以跳到第二章。
 
 如果是用 Debian 官方安装镜像或其他镜像全新安装的系统，APT 源取决于安装时的配置。现有源可用但下载较慢时，可以用 Nala 筛选国内镜像。如果还没有可用的网络软件源，需要先手动添加一个 Debian 12 软件源，再安装 Nala。 [Debian 12 的 APT 软件源配置手册](https://manpages.debian.org/bookworm/apt/sources.list.5.en.html)
 
@@ -46,7 +46,7 @@ sudo nala fetch -c CN
 
 > 如果首次执行 `sudo nala fetch -c CN` 时遇到 `Error: unable to connect to https://launchpad.net/ubuntu/+archivemirrors-rss`，可以尝试重新执行一次。
 
-Nala 会自动识别当前系统和发行版本，`-c CN` 将候选镜像限定在国内。测速结束后，查看 **Fastest Mirrors** 表格。`Index` 是镜像编号，`Score` 是下载 `Release` 文件所用的毫秒数，数值越小表示本次下载用时越短。 [Debian 12 的 Nala 手册](https://manpages.debian.org/bookworm/nala/nala-fetch.8.en.html)
+Nala 会自动识别当前系统和发行版本，`-c CN` 将候选镜像限定在国内。测速结束后，查看 **Fastest Mirrors** 表格。`Index` 是镜像编号，`Score` 是下载 `Release` 文件所用的毫秒数，数值越小表示本次下载用时越短。
 
 1. 在表格下方的 `Mirrors you want to keep` 提示处，输入想保留的镜像编号。
 2. 选择一个镜像时，输入编号即可，例如 `1`。选择多个镜像时，用空格分隔，例如 `1 2 3 4 5`。编号以当前服务器显示的列表为准。
@@ -62,7 +62,7 @@ sudo apt update
 apt-cache policy
 ```
 
-原有软件源可能仍然启用。整理重复条目前，先备份 `/etc/apt/sources.list` 或 `/etc/apt/sources.list.d/` 下涉及的文件，再核对 `bookworm`、`bookworm-updates` 和 `bookworm-security`，确保安全更新条目仍然启用。之后可以继续用 `apt install`，也可以用 `nala install`，两者读取同一套 APT 软件源配置。 [APT 软件源配置手册](https://manpages.debian.org/bookworm/apt/sources.list.5.en.html) · [Debian 12 的 Nala 手册](https://manpages.debian.org/bookworm/nala/nala.8.en.html)
+原有软件源可能仍然启用。整理重复条目前，先备份 `/etc/apt/sources.list` 或 `/etc/apt/sources.list.d/` 下涉及的文件，再核对 `bookworm`、`bookworm-updates` 和 `bookworm-security`，确保安全更新条目仍然启用。之后可以继续用 `apt install`，也可以用 `nala install`，两者读取同一套 APT 软件源配置。
 
 ## 二、配置 UTF-8，解决中文乱码
 
@@ -103,9 +103,9 @@ fi
 sudo locale-gen && sudo update-locale LANG=en_US.UTF-8
 ```
 
-这组命令会保留 `/etc/locale.gen` 中已有的条目，仅在 `en_US.UTF-8` 尚未启用时追加一行。生成成功后，`update-locale` 会把 `LANG=en_US.UTF-8` 写入 `/etc/default/locale`。 [Debian 12 的 `locale-gen` 手册](https://manpages.debian.org/bookworm/locales/locale-gen.8.en.html) · [Debian 12 的 `update-locale` 手册](https://manpages.debian.org/bookworm/locales/update-locale.8.en.html)
+这组命令会保留 `/etc/locale.gen` 中已有的条目，仅在 `en_US.UTF-8` 尚未启用时追加一行。生成成功后，`update-locale` 会把 `LANG=en_US.UTF-8` 写入 `/etc/default/locale`。
 
-Ubuntu 22.04、24.04 和 26.04 LTS 也可以使用这组 Locale 命令。`DEBIAN_FRONTEND=noninteractive` 让 Debconf 以非交互方式配置软件包。 [Debconf 手册](https://manpages.debian.org/bookworm/debconf-doc/debconf.7.en.html)
+Ubuntu 22.04、24.04 和 26.04 LTS 也可以使用这组 Locale 命令。`DEBIAN_FRONTEND=noninteractive` 让 Debconf 以非交互方式配置软件包。
 
 退出 SSH 并重新连接，再检查新会话：
 
@@ -125,7 +125,7 @@ printf '%s\n' '你好，中文测试'
 sudo timedatectl set-timezone Asia/Shanghai && date
 ```
 
-时区设置立即生效，重启后也会保留。 [Debian 12 的 `timedatectl` 手册](https://manpages.debian.org/bookworm/systemd/timedatectl.1.en.html)
+时区设置立即生效，重启后也会保留。
 
 ### 启用 NTP 自动时间同步（可选）
 
@@ -155,7 +155,7 @@ sudo apt install unzip git zsh -y
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
 ```
 
-如果看到 `Do you want to change your default shell to zsh? [Y/n]`，输入 `Y` 后按回车，或直接按回车，即可确认将 Zsh 设为默认登录 Shell。输入 `n` 会保留原来的默认登录 Shell。 [Oh My Zsh 安装脚本](https://github.com/ohmyzsh/ohmyzsh/blob/master/tools/install.sh#L390-L418)
+如果看到 `Do you want to change your default shell to zsh? [Y/n]`，输入 `Y` 后按回车，或直接按回车，即可确认将 Zsh 设为默认登录 Shell。输入 `n` 会保留原来的默认登录 Shell。
 
 ### 安装并启用插件
 
@@ -191,7 +191,7 @@ sudo apt install -y mise
 mise --version
 ```
 
-在 `~/.zshrc` 末尾加一行，让 Zsh 在交互式会话中加载 mise 管理的工具和环境变量。 [mise Shell 激活文档](https://mise.jdx.dev/getting-started.html#_4-activate-mise-optional)
+在 `~/.zshrc` 末尾加一行，让 Zsh 在交互式会话中加载 mise 管理的工具和环境变量。
 
 ```zsh
 eval "$(mise activate zsh)"
@@ -199,7 +199,7 @@ eval "$(mise activate zsh)"
 
 ### 配置当前用户的默认工具
 
-创建并编辑 `~/.config/mise/config.toml`。这是当前用户的全局配置，项目可以通过自己的 `mise.toml` 覆盖工具版本。这里让 Node.js 跟随 LTS，Go 使用 `latest`。需要在多台机器上复用同一版本时，可以填写具体版本号。 [mise 版本配置](https://mise.jdx.dev/dev-tools/versions.html) · [mise 工具注册表](https://mise.jdx.dev/registry.html)
+创建并编辑 `~/.config/mise/config.toml`。这是当前用户的全局配置，项目可以通过自己的 `mise.toml` 覆盖工具版本。这里让 Node.js 跟随 LTS，Go 使用 `latest`。需要在多台机器上复用同一版本时，可以填写具体版本号。
 
 ```bash
 mkdir -p ~/.config/mise
@@ -224,11 +224,11 @@ go = "latest"
 
 ### 按需配置 Node.js 和 npm 镜像
 
-上面的两项镜像设置可分别启用。需要切换镜像时，去掉对应节标题和配置项开头的 `#`。`mirror_url` 用于下载 Node.js 本体，`NPM_CONFIG_REGISTRY` 指定 npm 查询和下载依赖时使用的 registry。 [mise 的 Node.js 镜像设置](https://mise.jdx.dev/configuration/settings.html#node-mirror-url) · [npm 配置文档](https://docs.npmjs.com/cli/v11/using-npm/config/#environment-variables) · [npmmirror](https://npmmirror.com/)
+上面的两项镜像设置可分别启用。需要切换镜像时，去掉对应节标题和配置项开头的 `#`。`mirror_url` 用于下载 Node.js 本体，`NPM_CONFIG_REGISTRY` 指定 npm 查询和下载依赖时使用的 registry。
 
 ### 安装并验证
 
-在 Zsh 中运行 `mise install`，按配置安装 Node.js 和 Go。如果当前项目有自己的 mise 配置，请在项目目录之外执行，以免项目配置覆盖全局版本。安装后，`source ~/.zshrc` 会在当前会话中加载前面添加的 mise 激活设置。 [mise install 文档](https://mise.jdx.dev/cli/install.html)
+在 Zsh 中运行 `mise install`，按配置安装 Node.js 和 Go。如果当前项目有自己的 mise 配置，请在项目目录之外执行，以免项目配置覆盖全局版本。安装后，`source ~/.zshrc` 会在当前会话中加载前面添加的 mise 激活设置。
 
 ```zsh
 mise install
@@ -251,7 +251,7 @@ Docker 官方 APT 包会安装 `docker.service`、`docker.socket` 和 `container
 
 如果曾在这台服务器上按本文旧版用 mise 安装 Docker CLI 和 Compose，请用当时的账号执行下面三步。如果这台服务器上没有这类旧版安装，可以跳过本节，直接进入 [添加官方软件源并安装](#添加官方软件源并安装)。
 
-1. 从 mise 的全局配置中移除 `docker-cli` 和 `docker-compose`。`--no-prune` 会保留已经下载的工具文件。 [mise unuse 命令文档](https://mise.jdx.dev/cli/unuse.html)
+1. 从 mise 的全局配置中移除 `docker-cli` 和 `docker-compose`。`--no-prune` 会保留已经下载的工具文件。
 
    ```bash
    cd ~
@@ -306,7 +306,7 @@ sudo systemctl status --no-pager docker.service docker.socket containerd.service
 systemctl is-enabled docker.service docker.socket containerd.service
 ```
 
-正常情况下，三个单元的 `Active` 都显示 `active`，`is-enabled` 都输出 `enabled`。如果 Docker 或 containerd 没有启动，或未启用开机启动，可以执行以下命令后再检查状态。 [Docker 的开机启动说明](https://docs.docker.com/engine/install/linux-postinstall/#configure-docker-to-start-on-boot-with-systemd)
+正常情况下，三个单元的 `Active` 都显示 `active`，`is-enabled` 都输出 `enabled`。如果 Docker 或 containerd 没有启动，或未启用开机启动，可以执行以下命令后再检查状态。
 
 ```bash
 sudo systemctl enable --now docker.service docker.socket containerd.service
