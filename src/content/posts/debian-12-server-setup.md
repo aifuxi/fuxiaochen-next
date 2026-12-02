@@ -320,5 +320,3 @@ sudo docker run --rm hello-world
 ```
 
 `command -v docker` 应指向系统安装路径 `/usr/bin/docker`。`docker version` 应同时显示 `Client` 和 `Server`，`docker compose version` 应显示 Compose 版本。首次运行 `hello-world` 时，Docker 会从 Docker Hub 拉取测试镜像。终端打印 `Hello from Docker!` 就表示测试容器成功运行，`--rm` 会在容器退出后删除该容器。
-
-封面中的 [Debian Open Use Logo](https://www.debian.org/logos/) 版权归 Software in the Public Interest, Inc.（© 1999），按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 许可使用。
