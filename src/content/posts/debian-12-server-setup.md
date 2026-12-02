@@ -153,7 +153,11 @@ sudo apt install unzip git zsh -y
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
 ```
 
+如果看到 `Do you want to change your default shell to zsh? [Y/n]`，输入 `Y` 后按回车，或直接按回车，即可确认将 Zsh 设为默认登录 Shell。输入 `n` 会保留原来的默认登录 Shell。 [Oh My Zsh 安装脚本](https://github.com/ohmyzsh/ohmyzsh/blob/master/tools/install.sh#L390-L418)
+
 ### 安装并启用插件
+
+如果安装结束后仍在 Bash 等其他 Shell 中，先运行 `zsh` 进入 Zsh，再执行下面的命令。最后一步 `source ~/.zshrc` 会在当前 Zsh 会话中加载插件。
 
 ```bash
 # 1. 安装历史命令自动提示插件
