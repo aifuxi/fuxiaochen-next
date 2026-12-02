@@ -44,7 +44,7 @@ sudo apt install -y nala
 sudo nala fetch -c CN
 ```
 
-> 如果首次执行 `sudo nala fetch -c CN` 时遇到 `Error: unable to connect to https://launchpad.net/ubuntu/+archivemirrors-rss`，可以尝试重新执行一次。一次实测中，第二次执行成功。
+> 如果首次执行 `sudo nala fetch -c CN` 时遇到 `Error: unable to connect to https://launchpad.net/ubuntu/+archivemirrors-rss`，可以尝试重新执行一次。
 
 Nala 会自动识别当前系统和发行版本，`-c CN` 将候选镜像限定在国内。测速结束后，查看 **Fastest Mirrors** 表格。`Index` 是镜像编号，`Score` 是下载 `Release` 文件所用的毫秒数，数值越小表示本次下载用时越短。 [Debian 12 的 Nala 手册](https://manpages.debian.org/bookworm/nala/nala-fetch.8.en.html)
 
@@ -105,7 +105,7 @@ sudo locale-gen && sudo update-locale LANG=en_US.UTF-8
 
 这组命令会保留 `/etc/locale.gen` 中已有的条目，仅在 `en_US.UTF-8` 尚未启用时追加一行。生成成功后，`update-locale` 会把 `LANG=en_US.UTF-8` 写入 `/etc/default/locale`。 [Debian 12 的 `locale-gen` 手册](https://manpages.debian.org/bookworm/locales/locale-gen.8.en.html) · [Debian 12 的 `update-locale` 手册](https://manpages.debian.org/bookworm/locales/update-locale.8.en.html)
 
-`DEBIAN_FRONTEND=noninteractive` 让 Debconf 以非交互方式配置软件包，Ubuntu 也支持这个设置。这组 Locale 命令已在 Ubuntu 22.04、24.04 和 26.04 LTS 容器中验证。 [Debconf 手册](https://manpages.debian.org/bookworm/debconf-doc/debconf.7.en.html)
+Ubuntu 22.04、24.04 和 26.04 LTS 也可以使用这组 Locale 命令。`DEBIAN_FRONTEND=noninteractive` 让 Debconf 以非交互方式配置软件包。 [Debconf 手册](https://manpages.debian.org/bookworm/debconf-doc/debconf.7.en.html)
 
 退出 SSH 并重新连接，再检查新会话：
 
