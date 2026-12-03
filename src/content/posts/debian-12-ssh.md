@@ -110,10 +110,10 @@ flowchart TB
 ```mermaid
 flowchart TB
     accTitle: SSH 端口从 22 切换到 2222 的流程
-    accDescr: 放行 2222，保留原会话和 22 的放行规则。服务器同时监听两个端口，本机另开终端验证 2222。验证成功后移除 SSH 配置里的 Port 22 并重新加载。再次登录成功后，才撤掉 22 的放行规则。任一步登录失败时，保留原会话以便排查。
+    accDescr: 放行 2222，保留原会话和 22 的放行规则。服务器同时监听两个端口，本机另开终端验证 2222。验证成功后应用仅监听 2222 的配置。再次登录成功后，才撤掉 22 的放行规则。任一步登录失败时，保留原会话以便排查。
     allowNew["放行 2222，保留原会话"] --> listenBoth["同时监听 22 和 2222"]
     listenBoth --> firstLogin{"新终端能登录 2222？"}
-    firstLogin -->|"是"| reload["在原会话移除 Port 22 并重载"]
+    firstLogin -->|"是"| reload["应用仅监听 2222 的配置"]
     reload --> confirmLogin{"2222 再次登录成功？"}
     confirmLogin -->|"是"| closeOld["撤掉 22 的放行规则"]
     firstLogin -->|"否"| troubleshoot["保留原会话和旧规则"]
@@ -133,10 +133,25 @@ Port 22
 Port 2222
 ```
 
-按 `Ctrl+O`，再按 `Enter` 确认保存到原文件，最后按 `Ctrl+X` 退出。然后在**服务器 SSH 会话**中检查配置并重新加载服务。
+按 `Ctrl+O`，再按 `Enter` 确认保存到原文件，最后按 `Ctrl+X` 退出。运行 `systemctl is-active ssh.socket`，根据结果选择应用配置的方式。
+
+如果 `ssh.socket` 未运行，在**服务器 SSH 会话**中检查配置并重载 `ssh.service`。
 
 ```bash
 /usr/sbin/sshd -t && systemctl reload ssh.service
+```
+
+如果 `systemctl is-active ssh.socket` 输出 `active`，监听端口由 `ssh.socket` 管理。在**服务器控制台**检查配置，再用 `daemon-reload` 让 systemd 重新读取单元配置，并查看新的监听设置。
+
+```bash
+/usr/sbin/sshd -t && systemctl daemon-reload && systemctl show ssh.socket -p Listen
+```
+
+确认 `Listen=` 同时包含 `22` 和 `2222` 后，再运行 `systemctl restart ssh.socket` 应用新设置。如果 `Listen=` 仍然只有 `22`，用 `systemctl cat ssh.socket` 查看当前的 `ListenStream` 设置，需要在该单元的监听配置里保留 `22` 并加上 `2222`，再重新读取和检查。
+
+应用配置后，检查 `2222` 是否已实际进入 `LISTEN` 状态。只有表头表示当时还没有 TCP 套接字监听这个端口。
+
+```bash
 ss -ltnp 'sport = :2222'
 ```
 
@@ -146,7 +161,7 @@ ss -ltnp 'sport = :2222'
 ssh -p 2222 root@192.0.2.10
 ```
 
-确认新连接能进入 `root` 的远程终端后，在**服务器 SSH 会话**中再次运行 `nano /etc/ssh/sshd_config`，删除 `Port 22`，保留 `Port 2222`。保存退出后，再执行 `/usr/sbin/sshd -t && systemctl reload ssh.service`。
+确认新连接能进入 `root` 的远程终端后，再次运行 `nano /etc/ssh/sshd_config`，删除 `Port 22`，保留 `Port 2222`。如果 `ssh.socket` 的 `ListenStream` 是单独配置的，也要从中移除 `22`。保存后沿用前面对应的方式应用配置。使用 `ssh.socket` 时，先重新读取单元配置，确认 `Listen=` 只包含 `2222`，再重启该单元。
 
 重新加载后，从**本机**再通过 `2222` 登录一次。确认登录成功后，再移除云平台安全组和服务器防火墙中适用的 `22/tcp` 放行规则。
 
