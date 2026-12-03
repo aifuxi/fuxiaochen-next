@@ -79,6 +79,17 @@ body {
 
 .site-footer {
   border-block-start: 1px solid var(--semi-color-border);
+  font-size: var(--semi-font-size-regular);
+}
+
+.site-footer a {
+  color: var(--semi-color-text-1);
+}
+
+@media (hover: hover) {
+  .site-footer a:hover {
+    color: var(--semi-color-primary);
+  }
 }
 
 .site-brand {
