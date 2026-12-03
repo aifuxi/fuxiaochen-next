@@ -18,10 +18,10 @@
     "semi-ui-vue": {
       "source": "aifuxi/semi-ui-vue",
       "ref": "master",
-      "commit": "25e0988271ccc03e0ffa3f87f0967d9f0cfe6ef9",
+      "commit": "5e02489169115b87c3622d2bea65059c5efbbc93",
       "sourceType": "github",
       "skillPath": "skills/semi-ui-vue/SKILL.md",
-      "computedHash": "42a24676c64f76fb8c961e06183953d69a52c4578ff8b7ff5f949831de7231c0"
+      "computedHash": "cfe23ef943023fe4e7244909ec9fb4480e1d8fd9421153a2ad817e5920a3b5c9"
     }
   }
 }
