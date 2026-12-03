@@ -220,7 +220,7 @@ curl -fsSI 'https://www.fuxiaochen.com/blog/?ref=check'
    curl -fsS https://fuxiaochen.com/_release.txt
    ```
 
-若发布步骤失败，先看日志中的第一条错误。
+线上浏览器验收在 `DOMContentLoaded` 后等待各用例需要的控件或内容就绪。若发布步骤失败，先看日志中的第一条错误。线上验收失败时，可以在对应运行的 Artifacts 下载 `playwright-published-traces-<尝试次数>`，再用 `mise exec -- pnpm exec playwright show-trace <trace.zip>` 查看操作记录和网络请求。
 
 | 日志片段                                       | 检查位置                                                                       |
 | ---------------------------------------------- | ------------------------------------------------------------------------------ |

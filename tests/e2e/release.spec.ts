@@ -8,6 +8,9 @@ const article = {
   section: '一、国内服务器按需更换 APT 镜像',
 }
 
+// 页面结构就绪后，由各用例等待实际要验证的控件和内容。
+const navigationOptions = { waitUntil: 'domcontentloaded' } as const
+
 test('可从全站页头用键盘搜索正文、进入结果并关闭弹窗', async ({ page }) => {
   const hydrationWarnings: string[] = []
 
@@ -20,13 +23,17 @@ test('可从全站页头用键盘搜索正文、进入结果并关闭弹窗', as
     }
   })
 
-  await page.goto('/')
+  await page.goto('/', navigationOptions)
   await expect(page.getByRole('button', { name: '搜索文章' })).toHaveCount(1)
 
-  await page.goto('/blog/debian-12-ssh/')
-  const trigger = page.getByRole('banner').getByRole('button', { name: '搜索文章' })
+  await page.goto('/blog/debian-12-ssh/', navigationOptions)
+
+  const trigger = page
+    .getByRole('banner')
+    .locator('astro-island:not([ssr])')
+    .getByRole('button', { name: '搜索文章' })
+
   await expect(trigger).toBeVisible()
-  await expect(page.locator('astro-island[ssr]').filter({ has: trigger })).toHaveCount(0)
   await trigger.press('Enter')
 
   const dialog = page.getByRole('dialog', { name: '搜索文章' })
@@ -61,7 +68,7 @@ test('可从全站页头用键盘搜索正文、进入结果并关闭弹窗', as
   await input.press('Tab')
   await expect(result).toBeFocused()
   await result.press('Enter')
-  await expect(page).toHaveURL(article.path)
+  await page.waitForURL(article.path, navigationOptions)
   expect(hydrationWarnings).toEqual([])
 })
 
@@ -69,14 +76,17 @@ test.describe('禁用 JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
   test('从首页导航到文章，正文和目录仍可用', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/', navigationOptions)
 
     await page
       .getByRole('navigation', { name: '主导航' })
       .getByRole('link', { name: '文章' })
       .click()
 
+    await page.waitForURL('/blog/', navigationOptions)
+
     await page.getByRole('link', { name: article.title }).click()
+    await page.waitForURL(article.path, navigationOptions)
     await expect(page.getByRole('heading', { level: 1, name: article.title })).toBeVisible()
     await expect(page.locator('.article-body')).toContainText(article.bodyQuery)
 
@@ -91,7 +101,7 @@ test.describe('禁用 JavaScript', () => {
   })
 
   test('Mermaid 图表关闭脚本后随系统主题显示', async ({ page }) => {
-    await page.goto('/blog/frp-caddy-intranet-https/')
+    await page.goto('/blog/frp-caddy-intranet-https/', navigationOptions)
     const diagrams = page.locator('.article-body figure.article-diagram')
     await expect(diagrams).toHaveCount(2)
 
@@ -116,7 +126,7 @@ test.describe('跟随系统暗色', () => {
   test.use({ colorScheme: 'dark', javaScriptEnabled: false })
 
   test('禁用 JavaScript 时保留暗色主题和控件圆角', async ({ page }) => {
-    await page.goto('/release-check-missing-page/')
+    await page.goto('/release-check-missing-page/', navigationOptions)
     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(22, 22, 26)')
     await expect(page.locator('.empty-dark')).toBeVisible()
 
@@ -129,15 +139,19 @@ test.describe('跟随系统暗色', () => {
 
 test('窄屏切换暗色后，文章页面保留主题', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 740 })
-  await page.goto('/')
-  const themeButton = page.getByRole('button', { name: /主题外观/ })
+  await page.goto('/', navigationOptions)
+
+  const themeButton = page
+    .getByRole('banner')
+    .locator('astro-island:not([ssr])')
+    .getByRole('button', { name: /主题外观/ })
+
   await expect(themeButton).toBeVisible()
-  await expect(page.locator('astro-island[ssr]').filter({ has: themeButton })).toHaveCount(0)
   await themeButton.press('Enter')
   await page.getByRole('menuitemradio', { name: '暗色', exact: true }).press('Enter')
   await expect(page.locator('body')).toHaveAttribute('theme-mode', 'dark')
   await page.getByRole('link', { name: article.title }).click()
-  await expect(page).toHaveURL(article.path)
+  await page.waitForURL(article.path, navigationOptions)
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await expect(page.locator('body')).toHaveAttribute('theme-mode', 'dark')
 })
@@ -145,7 +159,7 @@ test('窄屏切换暗色后，文章页面保留主题', async ({ page }) => {
 test('文章元数据、RSS 和站点地图使用同一规范链接', async ({ page, request }) => {
   const site = env.SITE_URL ?? 'https://fuxiaochen.com'
   const canonical = new URL(article.path, site).href
-  await page.goto(article.path)
+  await page.goto(article.path, navigationOptions)
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', canonical)
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', canonical)
 
@@ -175,9 +189,9 @@ test('文章元数据、RSS 和站点地图使用同一规范链接', async ({ p
 })
 
 test('404 页面返回正确状态并可回到文章列表', async ({ page }) => {
-  const response = await page.goto('/release-check-missing-page/')
+  const response = await page.goto('/release-check-missing-page/', navigationOptions)
   expect(response?.status()).toBe(404)
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
   await page.getByRole('main').getByRole('link', { name: '浏览文章' }).click()
-  await expect(page).toHaveURL('/blog/')
+  await page.waitForURL('/blog/', navigationOptions)
 })
