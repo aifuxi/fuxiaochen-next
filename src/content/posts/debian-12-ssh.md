@@ -89,7 +89,13 @@ ssh -p 22 -i ~/.ssh/id_ed25519 \
 
 ## 四、将 SSH 登录端口从 `22` 改为 `2222`
 
-> **先放行 `2222/tcp`，再修改 SSH 监听端口。** 如果同时使用云平台安全组和服务器防火墙，两处都要放行。保留 `22/tcp` 的访问规则和当前 SSH 会话，直到确认能从本机通过 `2222` 登录。
+<div class="article-warning" role="note">
+
+**先放行 `2222/tcp`，再修改 SSH 监听端口。**
+
+如果同时使用云平台安全组和服务器防火墙，两处都要放行。保留 `22/tcp` 的访问规则和当前 SSH 会话，直到确认能从本机通过 `2222` 登录。
+
+</div>
 
 在**服务器 SSH 会话**中，创建或编辑 `/etc/ssh/sshd_config.d/10-local-port.conf`，先让两个端口同时监听。Debian 12 默认会加载这个目录下的 `.conf` 文件，`Port` 可以配置多个值。 [Debian 12 的 sshd_config 手册](https://manpages.debian.org/bookworm/openssh-server/sshd_config.5.en.html)
 

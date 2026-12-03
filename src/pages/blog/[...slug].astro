@@ -344,6 +344,26 @@ const image = cover && { src: (await getImage({ src: cover.image })).src, alt: c
     text-underline-offset: 0.18em;
   }
 
+  .article-body :global(.article-warning) {
+    margin-block: 1em;
+    padding: 12px 16px;
+    border: 1px solid var(--semi-color-warning);
+    border-radius: var(--blog-radius-surface);
+    background: var(--semi-color-warning-light-default);
+  }
+
+  .article-body :global(.article-warning > p) {
+    margin: 0;
+  }
+
+  .article-body :global(.article-warning > p:first-child) {
+    text-wrap: balance;
+  }
+
+  .article-body :global(.article-warning > p + p) {
+    margin-block-start: 0.375em;
+  }
+
   .article-body :global(:is(img, video)) {
     max-inline-size: 100%;
     block-size: auto;
