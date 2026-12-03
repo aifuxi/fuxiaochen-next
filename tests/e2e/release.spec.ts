@@ -44,7 +44,7 @@ test('可用键盘搜索正文、进入结果并关闭弹窗', async ({ page }) 
   await expect(trigger).toBeFocused()
 
   await trigger.press('Enter')
-  await input.fill('Debian 12')
+  await input.fill('"服务器初始化"')
   await expect(result).toBeVisible()
   await input.press('Tab')
   await expect(result).toBeFocused()
