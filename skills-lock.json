@@ -18,7 +18,7 @@
     "semi-ui-vue": {
       "source": "aifuxi/semi-ui-vue",
       "ref": "master",
-      "commit": "5e02489169115b87c3622d2bea65059c5efbbc93",
+      "commit": "a2c025b9bc27c7a96345d736dbe2c8fb8704a987",
       "sourceType": "github",
       "skillPath": "skills/semi-ui-vue/SKILL.md",
       "computedHash": "cfe23ef943023fe4e7244909ec9fb4480e1d8fd9421153a2ad817e5920a3b5c9"

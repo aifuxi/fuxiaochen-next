@@ -9,23 +9,23 @@ importers:
   .:
     dependencies:
       '@aifuxi/semi-icons-lab-vue':
-        specifier: 2.3.3
-        version: 2.3.3(vue@3.5.46(typescript@6.0.3))
+        specifier: 2.3.4
+        version: 2.3.4(vue@3.5.46(typescript@6.0.3))
       '@aifuxi/semi-icons-vue':
-        specifier: 2.3.3
-        version: 2.3.3(vue@3.5.46(typescript@6.0.3))
+        specifier: 2.3.4
+        version: 2.3.4(vue@3.5.46(typescript@6.0.3))
       '@aifuxi/semi-illustrations-vue':
-        specifier: 2.3.3
-        version: 2.3.3(vue@3.5.46(typescript@6.0.3))
+        specifier: 2.3.4
+        version: 2.3.4(vue@3.5.46(typescript@6.0.3))
       '@aifuxi/semi-theme-default':
-        specifier: 2.3.3
-        version: 2.3.3
+        specifier: 2.3.4
+        version: 2.3.4
       '@aifuxi/semi-theme-modern':
-        specifier: 2.3.3
-        version: 2.3.3
+        specifier: 2.3.4
+        version: 2.3.4
       '@aifuxi/semi-ui-vue':
-        specifier: 2.3.3
-        version: 2.3.3(@floating-ui/dom@1.8.0)(vue@3.5.46(typescript@6.0.3))
+        specifier: 2.3.4
+        version: 2.3.4(@floating-ui/dom@1.8.0)(vue@3.5.46(typescript@6.0.3))
       '@astrojs/mdx':
         specifier: 8.1.6
         version: 8.1.6(@astrojs/markdown-satteri@0.4.10)(astro@7.4.13(@types/node@24.13.4)(jiti@2.7.0)(yaml@2.9.1))
@@ -120,29 +120,29 @@ importers:
 
 packages:
 
-  '@aifuxi/semi-icons-lab-vue@2.3.3':
-    resolution: {integrity: sha512-mmU+QKNpSldB+3mYAcmbsSXpA0m4tiyi6ZeELggP9Bj3zTV6VBApwRE6ZTF49cgZrWdF2XH+8EyFUzCgFEozAw==}
+  '@aifuxi/semi-icons-lab-vue@2.3.4':
+    resolution: {integrity: sha512-n/2x7flD2xXu9Nt6V1ZN/p+dMTQpmm1avZV4t4KR6L7rVRZkcY9RSuA10bMuTFkOptMKfjAeh1UZp8+vNKnseQ==}
     peerDependencies:
       vue: '>=3.5.0'
 
-  '@aifuxi/semi-icons-vue@2.3.3':
-    resolution: {integrity: sha512-gcCOEdB925MdObtiU+hVkzerKsFIU5Br7VOD+tNMuBGZ6dY7s98Qyjhy4TDjWf4Mh+CtrMjoBiejHHT2FTwR+w==}
+  '@aifuxi/semi-icons-vue@2.3.4':
+    resolution: {integrity: sha512-dAQD8oTINmFbLsQ52HDMUOVf8Lg1X37jdIHLEaEDHDBV446zlE5zGhJ0lAOBCUiEoKlI+/XlvbNe21kaszpIog==}
     peerDependencies:
       vue: '>=3.5.0'
 
-  '@aifuxi/semi-illustrations-vue@2.3.3':
-    resolution: {integrity: sha512-QelxNe3LSi83BkFhHAi+PE84PkAvrG+IpSfcBaTRyaqB5w04ZGjSfL7RsWozH8CkqB/1GVh8hYMXVydG0aEnaw==}
+  '@aifuxi/semi-illustrations-vue@2.3.4':
+    resolution: {integrity: sha512-+uHpF1Y2ow5XLLxaHEY3WMz5vBUmSYEvZ9Ko+Z7hu3O8yTlH7/lXVO9yVxZ2NIE9KJWOhO3P1T/xnRYHHt+Arg==}
     peerDependencies:
       vue: '>=3.5.0'
 
-  '@aifuxi/semi-theme-default@2.3.3':
-    resolution: {integrity: sha512-XO/9UaN5gPPsyGrkj9yAbDPshKYf41iweDWjRe2k6abQB1v9A9IsvEp+ThQgtc8DQvHeiU0r2N15Lo5EmyRH5A==}
+  '@aifuxi/semi-theme-default@2.3.4':
+    resolution: {integrity: sha512-apBgTHATb42+KicV4+qG5ayicorfVz05qfVpGAnS2i9pa494BVO2ylBjsF/lds+5H2DDnbu7p5gPQ2T5LWvkzw==}
 
-  '@aifuxi/semi-theme-modern@2.3.3':
-    resolution: {integrity: sha512-aWRmdmddWkAlQ82skHgwfwaewtOTwctfkNmCnUVTFLkfqNTs6saq7rrbCOLXQYPpgo/LGVLaMiYDmU4xBAxjvw==}
+  '@aifuxi/semi-theme-modern@2.3.4':
+    resolution: {integrity: sha512-Iw0wKcwbO6pIgPaOiDmb9yMmpZIk/b9cUxXDmH6dESmsFZDKsIxLb8ViuKxVg9v20EFVVYBKAHi3OkMZl/T17g==}
 
-  '@aifuxi/semi-ui-vue@2.3.3':
-    resolution: {integrity: sha512-hNgnSmn+HqhGfc4OtSYknoFIqR3bhzTh8eRORqf+Qd8JaRHO2I85lEQOUIIxQk72jXbvB6u0rF8dFSedO7NZjA==}
+  '@aifuxi/semi-ui-vue@2.3.4':
+    resolution: {integrity: sha512-/j1iiDHkn48koKpoxb9EyisaCf4YXaq/Jgmd3fQJBbGgUwTfU4zWNhPgwLdpvCq4Vvqq8OMwlYR+Lj88QHD6oQ==}
     peerDependencies:
       vue: '>=3.5.0'
 
@@ -3846,28 +3846,28 @@ packages:
 
 snapshots:
 
-  '@aifuxi/semi-icons-lab-vue@2.3.3(vue@3.5.46(typescript@6.0.3))':
+  '@aifuxi/semi-icons-lab-vue@2.3.4(vue@3.5.46(typescript@6.0.3))':
     dependencies:
       vue: 3.5.46(typescript@6.0.3)
 
-  '@aifuxi/semi-icons-vue@2.3.3(vue@3.5.46(typescript@6.0.3))':
+  '@aifuxi/semi-icons-vue@2.3.4(vue@3.5.46(typescript@6.0.3))':
     dependencies:
       vue: 3.5.46(typescript@6.0.3)
 
-  '@aifuxi/semi-illustrations-vue@2.3.3(vue@3.5.46(typescript@6.0.3))':
+  '@aifuxi/semi-illustrations-vue@2.3.4(vue@3.5.46(typescript@6.0.3))':
     dependencies:
       vue: 3.5.46(typescript@6.0.3)
 
-  '@aifuxi/semi-theme-default@2.3.3': {}
+  '@aifuxi/semi-theme-default@2.3.4': {}
 
-  '@aifuxi/semi-theme-modern@2.3.3': {}
+  '@aifuxi/semi-theme-modern@2.3.4': {}
 
-  '@aifuxi/semi-ui-vue@2.3.3(@floating-ui/dom@1.8.0)(vue@3.5.46(typescript@6.0.3))':
+  '@aifuxi/semi-ui-vue@2.3.4(@floating-ui/dom@1.8.0)(vue@3.5.46(typescript@6.0.3))':
     dependencies:
-      '@aifuxi/semi-icons-lab-vue': 2.3.3(vue@3.5.46(typescript@6.0.3))
-      '@aifuxi/semi-icons-vue': 2.3.3(vue@3.5.46(typescript@6.0.3))
-      '@aifuxi/semi-illustrations-vue': 2.3.3(vue@3.5.46(typescript@6.0.3))
-      '@aifuxi/semi-theme-default': 2.3.3
+      '@aifuxi/semi-icons-lab-vue': 2.3.4(vue@3.5.46(typescript@6.0.3))
+      '@aifuxi/semi-icons-vue': 2.3.4(vue@3.5.46(typescript@6.0.3))
+      '@aifuxi/semi-illustrations-vue': 2.3.4(vue@3.5.46(typescript@6.0.3))
+      '@aifuxi/semi-theme-default': 2.3.4
       '@mdx-js/mdx': 3.0.1
       '@tiptap/core': 3.35.0(@tiptap/pm@3.35.0)
       '@tiptap/extension-document': 3.35.0(@tiptap/core@3.35.0(@tiptap/pm@3.35.0))
