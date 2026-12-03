@@ -8,7 +8,8 @@ import IconSearch from '@aifuxi/semi-icons-vue/icons/IconSearch'
 import { Button } from '@aifuxi/semi-ui-vue/button'
 import { Input } from '@aifuxi/semi-ui-vue/input'
 import { Modal } from '@aifuxi/semi-ui-vue/modal'
-import { computed, ref, watch } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
+import PageEmpty from '../PageEmpty.vue'
 
 interface SearchResult {
   url: string
@@ -20,6 +21,12 @@ interface Pagefind {
   search(term: string): Promise<{ results: Array<{ data(): Promise<SearchResult> }> }>
 }
 
+interface SearchEmptyFeedback {
+  title: string
+  description?: string
+  illustration?: 'no-results'
+}
+
 defineOptions({ inheritAttrs: false })
 
 const { hasPosts } = defineProps<{ hasPosts: boolean }>()
@@ -29,7 +36,8 @@ const query = ref('')
 const keyword = computed(() => query.value.trim())
 const matches = ref<{ url: string; title: string; excerpt: string }[]>([])
 const maxResults = 12
-const status = ref('')
+const feedback = ref<string | SearchEmptyFeedback>()
+const resultId = useId()
 const pagefindPath = '/pagefind/pagefind.js'
 
 function openSearch() {
@@ -61,21 +69,21 @@ watch(
 
 watch([visible, keyword], ([open, term], _, onCleanup) => {
   matches.value = []
+  feedback.value = undefined
   if (!open) {
     return
   }
 
   if (!hasPosts || import.meta.env.DEV || !term) {
-    status.value = !hasPosts
-      ? '暂无已发布文章。'
+    feedback.value = !hasPosts
+      ? { title: '暂无已发布文章' }
       : import.meta.env.DEV
         ? '全文搜索可在构建预览中使用。'
-        : '输入关键词，搜索文章标题或正文。'
+        : { title: '输入关键词', description: '搜索文章标题或正文。' }
 
     return
   }
 
-  status.value = ''
   let cancelled = false
 
   const timer = window.setTimeout(async () => {
@@ -95,19 +103,26 @@ watch([visible, keyword], ([open, term], _, onCleanup) => {
 
       const parser = new DOMParser()
 
-      matches.value = data.map(({ url, meta, plain_excerpt }) => ({
-        url,
-        title: meta.title,
+      matches.value = data.map(({ url, meta, plain_excerpt }) => {
         // Pagefind 转义了摘要中的 HTML 实体，解码后按纯文本渲染。
-        excerpt: parser.parseFromString(plain_excerpt, 'text/html').body.textContent ?? '',
-      }))
+        const excerpt = parser.parseFromString(plain_excerpt, 'text/html').body.textContent ?? ''
+        const title = meta.title
 
-      status.value = results.length
+        return {
+          url,
+          title,
+          excerpt: excerpt.startsWith(title)
+            ? excerpt.slice(title.length).replace(/^[.。\s]+/u, '')
+            : excerpt,
+        }
+      })
+
+      feedback.value = results.length
         ? `找到 ${results.length} 篇文章。${results.length > maxResults ? `显示前 ${maxResults} 篇。` : ''}`
-        : '未找到文章，试试其他关键词。'
+        : { title: '未找到文章', description: '试试其他关键词。', illustration: 'no-results' }
     } catch {
       if (!cancelled) {
-        status.value = '搜索暂时不可用，请稍后重试。'
+        feedback.value = '搜索暂时不可用，请稍后重试。'
       }
     }
   }, 200)
@@ -161,11 +176,16 @@ function restoreSearchFocus() {
       auto-focus
       composition
     />
-    <p class="search-status" role="status">{{ status }}</p>
+    <div class="search-feedback" role="status">
+      <PageEmpty v-if="typeof feedback === 'object'" v-bind="feedback" compact heading="p" />
+      <p v-else-if="feedback">{{ feedback }}</p>
+    </div>
     <ul v-if="matches.length" class="search-results" role="list" aria-label="搜索结果">
-      <li v-for="post in matches" :key="post.url">
-        <a class="site-link" :href="post.url">{{ post.title }}</a>
-        <p>{{ post.excerpt }}</p>
+      <li v-for="(post, index) in matches" :key="post.url">
+        <a class="search-result" :href="post.url" :aria-labelledby="`${resultId}-${index}`">
+          <span :id="`${resultId}-${index}`" class="search-result-title">{{ post.title }}</span>
+          <span v-if="post.excerpt" class="search-result-excerpt">{{ post.excerpt }}</span>
+        </a>
       </li>
     </ul>
   </Modal>
@@ -201,9 +221,12 @@ function restoreSearchFocus() {
   --semi-border-radius-small: var(--blog-radius-control);
 }
 
-.search-status {
-  min-block-size: 1.5em;
-  margin-block: 12px 0;
+.search-feedback {
+  margin-block-start: 12px;
+}
+
+.search-feedback > p {
+  margin: 0;
   color: var(--semi-color-text-1);
 }
 
@@ -212,18 +235,47 @@ function restoreSearchFocus() {
   overflow: auto;
   overscroll-behavior: contain;
   margin: 8px 0 0;
-  padding: 0 4px;
+  padding: 0;
   list-style: none;
+  border-block-start: 1px solid var(--semi-color-border);
 }
 
-.search-results li {
-  padding: 12px 0;
+.search-results li + li {
   border-block-start: 1px solid var(--semi-color-border);
+}
+
+.search-result {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border-radius: var(--blog-radius-control);
+  color: var(--semi-color-text-0);
+  text-decoration: none;
   overflow-wrap: anywhere;
 }
 
-.search-results p {
-  margin-block: 4px 0;
+.search-result:is(:hover, :focus-visible) {
+  background: var(--semi-color-fill-0);
+}
+
+.search-result:focus-visible {
+  outline: 2px solid var(--semi-color-focus-border);
+  outline-offset: -2px;
+}
+
+.search-result-title {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.search-result:is(:hover, :focus-visible) .search-result-title {
+  color: var(--semi-color-link);
+}
+
+.search-result-excerpt {
   color: var(--semi-color-text-1);
+  font-size: 0.875rem;
+  line-height: 1.6;
 }
 </style>

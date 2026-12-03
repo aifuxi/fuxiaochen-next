@@ -2,34 +2,44 @@
 import '@aifuxi/semi-theme-default/empty.css'
 import IllustrationNoContent from '@aifuxi/semi-illustrations-vue/illustrations/IllustrationNoContent'
 import IllustrationNoContentDark from '@aifuxi/semi-illustrations-vue/illustrations/IllustrationNoContentDark'
+import IllustrationNoResult from '@aifuxi/semi-illustrations-vue/illustrations/IllustrationNoResult'
+import IllustrationNoResultDark from '@aifuxi/semi-illustrations-vue/illustrations/IllustrationNoResultDark'
 import IllustrationNotFound from '@aifuxi/semi-illustrations-vue/illustrations/IllustrationNotFound'
 import IllustrationNotFoundDark from '@aifuxi/semi-illustrations-vue/illustrations/IllustrationNotFoundDark'
 import { Empty } from '@aifuxi/semi-ui-vue/empty'
 
-const { heading = 'h2', notFound = false } = defineProps<{
+const {
+  heading = 'h2',
+  illustration = 'no-content',
+  compact = false,
+} = defineProps<{
   title: string
   description?: string
-  heading?: 'h1' | 'h2'
-  notFound?: boolean
+  heading?: 'h1' | 'h2' | 'p'
+  illustration?: 'no-content' | 'no-results' | 'not-found'
+  compact?: boolean
 }>()
 
-const lightIllustration = notFound ? IllustrationNotFound : IllustrationNoContent
-const darkIllustration = notFound ? IllustrationNotFoundDark : IllustrationNoContentDark
+const illustrations = {
+  'no-content': { light: IllustrationNoContent, dark: IllustrationNoContentDark },
+  'no-results': { light: IllustrationNoResult, dark: IllustrationNoResultDark },
+  'not-found': { light: IllustrationNotFound, dark: IllustrationNotFoundDark },
+}
 </script>
 
 <template>
-  <Empty class="page-empty">
+  <Empty class="page-empty" :class="{ 'page-empty-compact': compact }">
     <template #image>
       <span class="empty-illustration" aria-hidden="true">
-        <component :is="lightIllustration" class="empty-light" />
-        <component :is="darkIllustration" class="empty-dark" />
+        <component :is="illustrations[illustration].light" class="empty-light" />
+        <component :is="illustrations[illustration].dark" class="empty-dark" />
       </span>
     </template>
     <template #description>
       <component :is="heading" class="empty-heading">{{ title }}</component>
       <p v-if="description" class="empty-description">{{ description }}</p>
     </template>
-    <div class="empty-actions">
+    <div v-if="$slots.default" class="empty-actions">
       <slot />
     </div>
   </Empty>
@@ -82,5 +92,22 @@ h1.empty-heading {
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px 16px;
+}
+
+.page-empty-compact {
+  padding: 16px 12px;
+}
+
+.page-empty-compact :deep(.semi-empty-content) {
+  margin-block-start: 12px;
+}
+
+.page-empty-compact .empty-illustration {
+  inline-size: 96px;
+}
+
+.page-empty-compact .empty-heading {
+  font-size: 1rem;
+  font-weight: 600;
 }
 </style>

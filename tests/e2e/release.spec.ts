@@ -31,11 +31,18 @@ test('可从全站页头用键盘搜索正文、进入结果并关闭弹窗', as
 
   const dialog = page.getByRole('dialog', { name: '搜索文章' })
   const input = dialog.getByRole('textbox', { name: '搜索关键词' })
+  const feedback = dialog.getByRole('status')
   await expect(input).toBeFocused()
-  await expect(dialog.getByRole('status')).toContainText('输入关键词')
+  await expect(feedback).toContainText('输入关键词')
+  await expect(feedback.locator('.semi-empty .empty-light')).toBeVisible()
   // 精确查询避免 Pagefind 回退到已索引的短前缀。
   await input.fill('"zzznosuchentry"')
-  await expect(dialog.getByRole('status')).toHaveText('未找到文章，试试其他关键词。')
+  await expect(feedback).toContainText('未找到文章')
+  await expect(feedback).toContainText('试试其他关键词')
+  await expect(feedback.locator('.semi-empty .empty-light')).toBeVisible()
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await expect(feedback.locator('.semi-empty .empty-dark')).toBeVisible()
+  await page.emulateMedia({ colorScheme: 'light' })
   await input.fill(article.bodyQuery)
 
   const result = dialog.getByRole('link', { name: article.title })
