@@ -84,6 +84,19 @@ SSH 默认会尝试 `~/.ssh/id_ed25519`，如果私钥保存在其他位置，�
 
 同一个 IP 重装系统后，服务器可能会生成新的**主机密钥**，而 `/root/.ssh/authorized_keys` 里原先授权的**用户公钥**也可能随旧系统丢失。前者影响本机是否信任服务器，后者影响服务器是否允许你登录。
 
+```mermaid
+flowchart TB
+    accTitle: 服务器重装后的免密登录恢复流程
+    accDescr: 从服务器控制台核实当前端口和主机指纹。无法核实时暂停连接。若本机提示主机密钥已变更，核实后移除对应旧记录。若服务器缺少原公钥，在控制台恢复。最后从本机连接，核对指纹并验证免密登录。
+    checkServer["控制台检查端口和主机指纹"] --> trusted{"已核实服务器指纹？"}
+    trusted -->|"否"| pause["暂停连接"]
+    trusted -->|"是"| updateHost["若提示主机密钥变更，移除对应旧记录"]
+    updateHost --> hasKey{"服务器还授权原公钥？"}
+    hasKey -->|"否"| restoreKey["在控制台加回原公钥"]
+    hasKey -->|"是"| login["从本机连接，核对指纹并验证登录"]
+    restoreKey --> login
+```
+
 1. **在服务器控制台确认端口和新指纹。** 执行 `ss -ltnp` 查看 `sshd` 正在监听的端口，再执行 `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` 取得重装后的指纹。如果原来用的是 `2222`，重装后可能已经回到 `22`，按实际监听端口连接。
 2. **在本机更新旧的主机记录。** 如果收到 `REMOTE HOST IDENTIFICATION HAS CHANGED`，先通过控制台确认新的主机指纹。确认后，只移除当前连接对应的旧记录。端口是 `22` 时执行 `ssh-keygen -R 192.0.2.10`，端口是 `2222` 时执行 `ssh-keygen -R '[192.0.2.10]:2222'`。重新连接时，再比对客户端显示的指纹。
 3. **在服务器控制台恢复原公钥。** 只要本机仍有原来的私钥，就可以继续使用原公钥。按照第二节把它加回 `/root/.ssh/authorized_keys`。如果本机只保留了私钥，在**本机终端**运行 `ssh-keygen -y`，按提示输入原私钥的路径，再复制输出的公钥。
@@ -93,6 +106,19 @@ SSH 默认会尝试 `~/.ssh/id_ed25519`，如果私钥保存在其他位置，�
 
 > [!WARNING] 先放行 `2222/tcp`，再修改 SSH 监听端口。
 > 如果同时使用云平台安全组和服务器防火墙，两处都要放行。保留 `22/tcp` 的访问规则和当前 SSH 会话，直到确认能从本机通过 `2222` 登录。
+
+```mermaid
+flowchart TB
+    accTitle: SSH 端口从 22 切换到 2222 的流程
+    accDescr: 放行 2222，保留原会话和 22 的放行规则。服务器同时监听两个端口，本机另开终端验证 2222。验证成功后移除 SSH 配置里的 Port 22 并重新加载。再次登录成功后，才撤掉 22 的放行规则。任一步登录失败时，保留原会话以便排查。
+    allowNew["放行 2222，保留原会话"] --> listenBoth["同时监听 22 和 2222"]
+    listenBoth --> firstLogin{"新终端能登录 2222？"}
+    firstLogin -->|"是"| reload["在原会话移除 Port 22 并重载"]
+    reload --> confirmLogin{"2222 再次登录成功？"}
+    confirmLogin -->|"是"| closeOld["撤掉 22 的放行规则"]
+    firstLogin -->|"否"| troubleshoot["保留原会话和旧规则"]
+    confirmLogin -->|"否"| troubleshoot
+```
 
 在**服务器 SSH 会话**中，用 `nano` 打开现有的 SSH 服务配置文件。
 
@@ -130,8 +156,25 @@ ssh -p 2222 root@192.0.2.10
 
 SSH 隧道可以把发往一个端口的连接，通过已经建立的 SSH 连接转发到另一个地址和端口。以**本地端口转发**为例，SSH 客户端在本机监听一个端口。浏览器或其他客户端连到这个端口后，流量经过加密的 SSH 连接到达服务器，再由服务器连到目标服务。
 
-```text
-本机浏览器 → 本机 127.0.0.1:8080 → SSH 加密连接 → 服务器 127.0.0.1:3000
+```mermaid
+---
+config:
+    flowchart:
+        subGraphTitleMargin:
+            top: 4
+            bottom: 10
+---
+flowchart TB
+    accTitle: SSH 本地端口转发的请求路径
+    accDescr: 本机浏览器访问本机的 127.0.0.1:8080。SSH 客户端经加密连接把请求发到服务器的 SSH 端口 2222，服务器再连接自己的 127.0.0.1:3000 上的 Web 服务。
+    subgraph client ["本机"]
+        browser["浏览器"] -->|"127.0.0.1:8080"| sshClient["SSH 客户端"]
+    end
+    subgraph server ["服务器"]
+        direction TB
+        sshServer["SSH 服务 · TCP 2222"] -->|"127.0.0.1:3000"| webService["Web 服务"]
+    end
+    sshClient -->|"加密 SSH 连接"| server
 ```
 
 ### 为什么用 SSH 隧道
