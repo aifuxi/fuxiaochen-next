@@ -97,14 +97,20 @@ ssh -p 22 -i ~/.ssh/id_ed25519 \
 
 </div>
 
-在**服务器 SSH 会话**中，创建或编辑 `/etc/ssh/sshd_config.d/10-local-port.conf`，先让两个端口同时监听。Debian 12 默认会加载这个目录下的 `.conf` 文件，`Port` 可以配置多个值。 [Debian 12 的 sshd_config 手册](https://manpages.debian.org/bookworm/openssh-server/sshd_config.5.en.html)
+在**服务器 SSH 会话**中，用 `nano` 打开现有的 SSH 服务配置文件。
+
+```bash
+nano /etc/ssh/sshd_config
+```
+
+找到 `#Port 22`，去掉行首的 `#`。如果已经是 `Port 22`，直接保留这一行。在下一行写入 `Port 2222`，让 SSH 暂时同时监听两个端口。 [Debian 12 的 sshd_config 手册](https://manpages.debian.org/bookworm/openssh-server/sshd_config.5.en.html)
 
 ```text
 Port 22
 Port 2222
 ```
 
-在**服务器 SSH 会话**中检查配置并重新加载服务。
+按 `Ctrl+O`，再按 `Enter` 确认保存到原文件，最后按 `Ctrl+X` 退出。然后在**服务器 SSH 会话**中检查配置并重新加载服务。
 
 ```bash
 /usr/sbin/sshd -t && systemctl reload ssh.service
@@ -117,7 +123,7 @@ ss -ltnp 'sport = :2222'
 ssh -p 2222 -i ~/.ssh/id_ed25519 root@192.0.2.10
 ```
 
-确认新连接能进入 `root` 的远程终端后，在**服务器 SSH 会话**中删除配置里生效的 `Port 22`，保留 `Port 2222`，再执行 `/usr/sbin/sshd -t && systemctl reload ssh.service`。 [Debian 12 的 sshd 手册](https://manpages.debian.org/bookworm/openssh-server/sshd.8.en.html)
+确认新连接能进入 `root` 的远程终端后，在**服务器 SSH 会话**中再次运行 `nano /etc/ssh/sshd_config`，删除 `Port 22`，保留 `Port 2222`。保存退出后，再执行 `/usr/sbin/sshd -t && systemctl reload ssh.service`。 [Debian 12 的 sshd 手册](https://manpages.debian.org/bookworm/openssh-server/sshd.8.en.html)
 
 重新加载后，从**本机**再通过 `2222` 登录一次。确认登录成功后，再移除云平台安全组和服务器防火墙中适用的 `22/tcp` 放行规则。
 
