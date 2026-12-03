@@ -5,6 +5,7 @@ import mdx from '@astrojs/mdx'
 import sitemap from '@astrojs/sitemap'
 import vue from '@astrojs/vue'
 import { defineConfig } from 'astro/config'
+import satteriCallouts from 'satteri-callouts'
 import mermaid from './integrations/mermaid.mjs'
 import pagefind from './integrations/pagefind.mjs'
 
@@ -13,7 +14,7 @@ export default defineConfig({
   site: env.SITE_URL ?? 'https://fuxiaochen.com',
   integrations: [vue(), mdx(), sitemap(), pagefind()],
   markdown: {
-    processor: satteri({ hastPlugins: [mermaid] }),
+    processor: satteri({ hastPlugins: [mermaid, satteriCallouts({ theme: 'github' })] }),
     syntaxHighlight: { type: 'shiki', excludeLangs: ['mermaid'] },
     shikiConfig: {
       themes: { light: 'github-light', dark: 'github-dark' },
@@ -68,6 +69,32 @@ export default defineConfig({
     css: {
       postcss: {
         plugins: [
+          {
+            postcssPlugin: 'callout-system-theme',
+            Once(root) {
+              const file = root.source?.input.file?.replaceAll('\\', '/')
+              if (!file?.endsWith('/satteri-callouts/dist/themes/github/index.css')) {
+                return
+              }
+
+              // 用正文列宽约束预设容器，并让暗色选择器跟随博客主题。
+              root.walkRules('.callout', (rule) => {
+                rule.append({ prop: 'box-sizing', value: 'border-box' })
+              })
+
+              root.walkRules(/^\.dark \.callout(?:-title)?$/, (rule) => {
+                const selector = rule.selector.slice('.dark '.length)
+
+                rule.selector = `:root[data-theme='dark'] ${selector}`
+
+                root.append({
+                  name: 'media',
+                  params: '(prefers-color-scheme: dark)',
+                  nodes: [rule.clone({ selector: `:root:not([data-theme]) ${selector}` })],
+                })
+              })
+            },
+          },
           {
             postcssPlugin: 'semi-system-theme',
             Once(root) {
