@@ -34,13 +34,13 @@ systemctl enable --now ssh.service
 ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
 ```
 
-Debian 12 的 OpenSSH 默认使用 `PermitRootLogin prohibit-password`，允许 `root` 通过公钥认证登录，并禁用该账号的密码认证和键盘交互认证。因此，先在控制台配置公钥，再发起第一次 SSH 连接。 [Debian 12 的 sshd_config 手册](https://manpages.debian.org/bookworm/openssh-server/sshd_config.5.en.html)
+Debian 12 的 OpenSSH 默认使用 `PermitRootLogin prohibit-password`，允许 `root` 通过公钥认证登录，并禁用该账号的密码认证和键盘交互认证。因此，先在控制台配置公钥，再发起第一次 SSH 连接。
 
 ## 二、配置 `root` 公钥免密登录
 
 ### 在本机准备公钥
 
-如果**本机**已经有 `~/.ssh/id_ed25519` 和 `~/.ssh/id_ed25519.pub`，可以直接复用。需要新建时，在**本机终端**执行下面的命令。若同名私钥已存在，请保留原文件。 [Debian 12 的 ssh-keygen 手册](https://manpages.debian.org/bookworm/openssh-client/ssh-keygen.1.en.html)
+如果**本机**已经有 `~/.ssh/id_ed25519` 和 `~/.ssh/id_ed25519.pub`，可以直接复用。需要新建时，在**本机终端**执行下面的命令。若同名私钥已存在，请保留原文件。
 
 ```bash
 ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519
@@ -64,7 +64,7 @@ chmod 700 /root/.ssh
 chmod 600 /root/.ssh/authorized_keys
 ```
 
-在**服务器控制台**用文本编辑器打开 `/root/.ssh/authorized_keys`，把刚才复制的公钥粘贴到新的一行，再保存。文件可以包含多把公钥，每把占一行，已有记录可以保留。 [Debian 12 的 sshd 手册](https://manpages.debian.org/bookworm/openssh-server/sshd.8.en.html)
+在**服务器控制台**用文本编辑器打开 `/root/.ssh/authorized_keys`，把刚才复制的公钥粘贴到新的一行，再保存。文件可以包含多把公钥，每把占一行，已有记录可以保留。
 
 ### 从本机验证登录
 
@@ -76,14 +76,14 @@ ssh -p 22 -i ~/.ssh/id_ed25519 \
   root@192.0.2.10
 ```
 
-首次连接时，如果 SSH 显示的是 Ed25519 主机指纹，将它与第一节从服务器控制台取得的指纹核对，匹配后再确认。成功进入远程终端，就完成了公钥登录。如果生成私钥时设置了口令，客户端仍可能提示输入**本机私钥的口令**。 [Debian 12 的 ssh 手册](https://manpages.debian.org/bookworm/openssh-client/ssh.1.en.html)
+首次连接时，如果 SSH 显示的是 Ed25519 主机指纹，将它与第一节从服务器控制台取得的指纹核对，匹配后再确认。成功进入远程终端，就完成了公钥登录。如果生成私钥时设置了口令，客户端仍可能提示输入**本机私钥的口令**。
 
 ## 三、服务器重装后，恢复免密登录
 
 同一个 IP 重装系统后，服务器可能会生成新的**主机密钥**，而 `/root/.ssh/authorized_keys` 里原先授权的**用户公钥**也可能随旧系统丢失。前者影响本机是否信任服务器，后者影响服务器是否允许你登录。
 
 1. **在服务器控制台确认端口和新指纹。** 执行 `ss -ltnp` 查看 `sshd` 正在监听的端口，再执行 `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` 取得重装后的指纹。如果原来用的是 `2222`，重装后可能已经回到 `22`，按实际监听端口连接。
-2. **在本机更新旧的主机记录。** 如果收到 `REMOTE HOST IDENTIFICATION HAS CHANGED`，先通过控制台确认新的主机指纹。确认后，只移除当前连接对应的旧记录。端口是 `22` 时执行 `ssh-keygen -R 192.0.2.10`，端口是 `2222` 时执行 `ssh-keygen -R '[192.0.2.10]:2222'`。重新连接时，再比对客户端显示的指纹。 [Debian 12 的 ssh-keygen 手册](https://manpages.debian.org/bookworm/openssh-client/ssh-keygen.1.en.html)
+2. **在本机更新旧的主机记录。** 如果收到 `REMOTE HOST IDENTIFICATION HAS CHANGED`，先通过控制台确认新的主机指纹。确认后，只移除当前连接对应的旧记录。端口是 `22` 时执行 `ssh-keygen -R 192.0.2.10`，端口是 `2222` 时执行 `ssh-keygen -R '[192.0.2.10]:2222'`。重新连接时，再比对客户端显示的指纹。
 3. **在服务器控制台恢复原公钥。** 只要本机仍有原来的私钥，就可以继续使用原公钥。按照第二节把它加回 `/root/.ssh/authorized_keys`。如果本机只保留了私钥，可以在**本机终端**运行 `ssh-keygen -y -f ~/.ssh/id_ed25519`，复制输出的公钥。
 4. **在本机重新验证。** 用第二节的登录命令连接，把 `-p` 后的端口改为服务器当前监听的端口。成功进入 `root` 的远程终端后，免密登录就恢复了。
 
@@ -103,7 +103,7 @@ ssh -p 22 -i ~/.ssh/id_ed25519 \
 nano /etc/ssh/sshd_config
 ```
 
-找到 `#Port 22`，去掉行首的 `#`。如果已经是 `Port 22`，直接保留这一行。在下一行写入 `Port 2222`，让 SSH 暂时同时监听两个端口。 [Debian 12 的 sshd_config 手册](https://manpages.debian.org/bookworm/openssh-server/sshd_config.5.en.html)
+找到 `#Port 22`，去掉行首的 `#`。如果已经是 `Port 22`，直接保留这一行。在下一行写入 `Port 2222`，让 SSH 暂时同时监听两个端口。
 
 ```text
 Port 22
@@ -123,7 +123,7 @@ ss -ltnp 'sport = :2222'
 ssh -p 2222 -i ~/.ssh/id_ed25519 root@192.0.2.10
 ```
 
-确认新连接能进入 `root` 的远程终端后，在**服务器 SSH 会话**中再次运行 `nano /etc/ssh/sshd_config`，删除 `Port 22`，保留 `Port 2222`。保存退出后，再执行 `/usr/sbin/sshd -t && systemctl reload ssh.service`。 [Debian 12 的 sshd 手册](https://manpages.debian.org/bookworm/openssh-server/sshd.8.en.html)
+确认新连接能进入 `root` 的远程终端后，在**服务器 SSH 会话**中再次运行 `nano /etc/ssh/sshd_config`，删除 `Port 22`，保留 `Port 2222`。保存退出后，再执行 `/usr/sbin/sshd -t && systemctl reload ssh.service`。
 
 重新加载后，从**本机**再通过 `2222` 登录一次。确认登录成功后，再移除云平台安全组和服务器防火墙中适用的 `22/tcp` 放行规则。
 
@@ -131,7 +131,7 @@ ssh -p 2222 -i ~/.ssh/id_ed25519 root@192.0.2.10
 
 ### SSH 隧道是什么
 
-SSH 隧道可以把发往一个端口的连接，通过已经建立的 SSH 连接转发到另一个地址和端口。以**本地端口转发**为例，SSH 客户端在本机监听一个端口。浏览器或其他客户端连到这个端口后，流量经过加密的 SSH 连接到达服务器，再由服务器连到目标服务。 [Debian 12 的 ssh 手册](https://manpages.debian.org/bookworm/openssh-client/ssh.1.en.html)
+SSH 隧道可以把发往一个端口的连接，通过已经建立的 SSH 连接转发到另一个地址和端口。以**本地端口转发**为例，SSH 客户端在本机监听一个端口。浏览器或其他客户端连到这个端口后，流量经过加密的 SSH 连接到达服务器，再由服务器连到目标服务。
 
 ```text
 本机浏览器 → 本机 127.0.0.1:8080 → SSH 加密连接 → 服务器 127.0.0.1:3000
@@ -143,7 +143,7 @@ SSH 隧道可以把发往一个端口的连接，通过已经建立的 SSH 连�
 - **用本机工具连接数据库。** 数据库只允许服务器本机或内网访问时，可以通过隧道让本机的数据库客户端连到它。
 - **临时排查问题。** 需要查看一个内部接口或监控页面时，开启隧道即可访问，排查结束后关闭连接。
 
-对本文的例子来说，服务器只需允许本机访问 SSH 的 `2222/tcp`，Web 服务的 `3000` 端口可以继续只监听服务器回环地址。**本机与 SSH 服务器之间的流量由 SSH 加密**，而本机的转发端口绑定在 `127.0.0.1`，只供本机访问。 [Debian 12 的 ssh 手册](https://manpages.debian.org/bookworm/openssh-client/ssh.1.en.html)
+对本文的例子来说，服务器只需允许本机访问 SSH 的 `2222/tcp`，Web 服务的 `3000` 端口可以继续只监听服务器回环地址。**本机与 SSH 服务器之间的流量由 SSH 加密**，而本机的转发端口绑定在 `127.0.0.1`，只供本机访问。
 
 ### 建立隧道并验证
 
