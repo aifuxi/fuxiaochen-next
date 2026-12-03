@@ -3,7 +3,6 @@ import { Paragraph, Title } from '@aifuxi/semi-ui-vue/typography'
 import PostList from '../components/PostList.vue'
 import ProjectSource from '../components/ProjectSource.vue'
 import TopicLinks from '../components/TopicLinks.vue'
-import ArticleSearch from '../components/islands/ArticleSearch.vue'
 import { project, site } from '../config/site'
 import Layout from '../layouts/Layout.astro'
 import { getPublicPosts, toPostSummary } from '../lib/posts'
@@ -14,13 +13,10 @@ const posts = (await getPublicPosts()).map(toPostSummary)
 <Layout description={site.description}>
   <main class="site-shell site-main" id="main" tabindex="-1">
     <section class="home-opening" aria-labelledby="home-title">
-      <div>
-        <Title id="home-title" heading={1}>
-          {site.homeHeading}
-        </Title>
-        <Paragraph type="secondary">{site.description}</Paragraph>
-      </div>
-      <ArticleSearch has-posts={posts.length > 0} client:load />
+      <Title id="home-title" heading={1}>
+        {site.homeHeading}
+      </Title>
+      <Paragraph type="secondary">{site.description}</Paragraph>
     </section>
 
     <div class="home-columns">
@@ -88,11 +84,6 @@ const posts = (await getPublicPosts()).map(toPostSummary)
 
 <style>
   .home-opening {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: 18px 24px;
     padding-block-end: clamp(32px, 5vw, 64px);
   }
 

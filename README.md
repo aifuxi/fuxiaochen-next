@@ -30,7 +30,7 @@ Markdown 内的 Mermaid 图表用 Playwright Chromium 生成 SVG，本地预览�
 
 WebStorm 中可通过 mise 任务窗口或项目终端运行这些命令。启动前先检查 IDE 的运行会话和后台服务状态。
 
-在生产构建的本地预览中验证首页全文搜索。Pagefind 从构建生成的文章 HTML 创建索引。
+在生产构建的本地预览中通过全站页头验证全文搜索。Pagefind 从构建生成的文章 HTML 创建索引。
 
 ## 发布
 

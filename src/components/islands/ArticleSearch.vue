@@ -128,14 +128,15 @@ function restoreSearchFocus() {
     <Button
       ref="searchButton"
       class="search-trigger"
+      content-class="search-trigger-content"
       html-type="submit"
       type="tertiary"
-      theme="outline"
-      size="large"
+      theme="borderless"
+      aria-label="搜索文章"
       aria-haspopup="dialog"
     >
-      <template #icon><IconSearch aria-hidden="true" /></template>
-      搜索文章
+      <IconSearch aria-hidden="true" />
+      <span class="search-trigger-label">搜索</span>
     </Button>
   </form>
   <Modal
@@ -172,7 +173,27 @@ function restoreSearchFocus() {
 
 <style scoped>
 .search-trigger {
+  min-inline-size: 40px;
+  min-block-size: 40px;
   border-radius: var(--blog-radius-control);
+}
+
+.search-trigger :deep(.search-trigger-content) {
+  gap: 8px;
+}
+
+.search-trigger :deep(.semi-icon) {
+  font-size: 18px;
+}
+
+@media (max-width: 32rem) {
+  .search-trigger {
+    padding-inline: 0;
+  }
+
+  .search-trigger-label {
+    display: none;
+  }
 }
 
 :global(.article-search-panel) {

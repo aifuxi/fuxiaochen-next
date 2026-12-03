@@ -8,7 +8,7 @@
   scroll-padding-block-start: var(--blog-sticky-header-height);
 }
 
-@media (max-width: 30rem) {
+@media (max-width: 32rem) {
   :root {
     --blog-sticky-header-height: calc(var(--blog-header-height) + 48px);
   }
@@ -108,6 +108,12 @@ body {
   padding-block: 4px;
 }
 
+.site-header-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .site-nav {
   gap: clamp(4px, 1.4vw, 16px);
   list-style: none;
@@ -148,13 +154,14 @@ body {
   content: '';
 }
 
-@media (max-width: 30rem) {
+@media (max-width: 32rem) {
   .site-header-bar {
     row-gap: 0;
   }
 
   .site-header-actions {
     inline-size: 100%;
+    column-gap: 8px;
   }
 
   .site-header-actions nav {

@@ -8,10 +8,12 @@ import IconArrowUp from '@aifuxi/semi-icons-vue/icons/IconArrowUp'
 import { Layout, LayoutFooter, LayoutHeader } from '@aifuxi/semi-ui-vue/layout'
 import { Text } from '@aifuxi/semi-ui-vue/typography'
 import BrandLogo from '../assets/brand-logo.svg'
+import ArticleSearch from '../components/islands/ArticleSearch.vue'
 import ThemeMenu from '../components/islands/ThemeMenu.vue'
 import ModernTheme from '../components/ModernTheme.astro'
 import SiteAnalytics from '../components/SiteAnalytics.astro'
 import { site, siteIntegrations } from '../config/site'
+import { getPublicPosts } from '../lib/posts'
 import '../styles/site.css'
 
 interface Props {
@@ -26,6 +28,7 @@ interface Props {
 }
 
 const { title, description, noindex, article } = Astro.props
+const hasPosts = (await getPublicPosts()).length > 0
 const pageTitle = title ? `${title} · ${site.name}` : site.name
 const currentPath = Astro.url.pathname.replace(/\/?$/, '/')
 const canonical = !noindex && Astro.site && new URL(currentPath, Astro.site)
@@ -128,7 +131,7 @@ const navigation = [
         document.body.setAttribute('theme-mode', 'dark')
       }
     </script>
-    <Layout class="site-layout">
+    <Layout tagName="div" class="site-layout">
       <Text class="skip-link" link={{ href: '#main' }}>
         跳到正文
       </Text>
@@ -160,7 +163,10 @@ const navigation = [
                 ))}
               </ul>
             </nav>
-            <ThemeMenu client:load />
+            <div class="site-header-tools">
+              <ArticleSearch has-posts={hasPosts} client:load />
+              <ThemeMenu client:load />
+            </div>
           </div>
         </div>
       </LayoutHeader>

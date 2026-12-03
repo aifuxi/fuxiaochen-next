@@ -8,7 +8,7 @@ const article = {
   section: '一、国内服务器按需更换 APT 镜像',
 }
 
-test('可用键盘搜索正文、进入结果并关闭弹窗', async ({ page }) => {
+test('可从全站页头用键盘搜索正文、进入结果并关闭弹窗', async ({ page }) => {
   const hydrationWarnings: string[] = []
 
   page.on('console', (message) => {
@@ -21,7 +21,10 @@ test('可用键盘搜索正文、进入结果并关闭弹窗', async ({ page }) 
   })
 
   await page.goto('/')
-  const trigger = page.getByRole('button', { name: '搜索文章' })
+  await expect(page.getByRole('button', { name: '搜索文章' })).toHaveCount(1)
+
+  await page.goto('/blog/debian-12-ssh/')
+  const trigger = page.getByRole('banner').getByRole('button', { name: '搜索文章' })
   await expect(trigger).toBeVisible()
   await expect(page.locator('astro-island[ssr]').filter({ has: trigger })).toHaveCount(0)
   await trigger.press('Enter')
