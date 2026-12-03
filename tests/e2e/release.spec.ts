@@ -47,6 +47,7 @@ test('可从全站页头用键盘搜索正文、进入结果并关闭弹窗', as
 
   const result = dialog.getByRole('link', { name: article.title })
   await expect(result).toHaveAttribute('href', article.path)
+  await expect(result.locator('.search-result-excerpt mark')).toHaveText(['语法', '高亮'])
   await input.press('Tab')
   await expect(result).toBeFocused()
   await result.press('Escape')
@@ -56,6 +57,7 @@ test('可从全站页头用键盘搜索正文、进入结果并关闭弹窗', as
   await trigger.press('Enter')
   await input.fill('"服务器初始化"')
   await expect(result).toBeVisible()
+  await expect(result.locator('.search-result-title mark')).toHaveText('服务器初始化')
   await input.press('Tab')
   await expect(result).toBeFocused()
   await result.press('Enter')

@@ -6,6 +6,7 @@ import '@aifuxi/semi-theme-default/modal.css'
 import '@aifuxi/semi-theme-default/shared/foundation-portal-portal.css'
 import IconSearch from '@aifuxi/semi-icons-vue/icons/IconSearch'
 import { Button } from '@aifuxi/semi-ui-vue/button'
+import { Highlight } from '@aifuxi/semi-ui-vue/highlight'
 import { Input } from '@aifuxi/semi-ui-vue/input'
 import { Modal } from '@aifuxi/semi-ui-vue/modal'
 import { computed, ref, useId, watch } from 'vue'
@@ -13,8 +14,13 @@ import PageEmpty from '../PageEmpty.vue'
 
 interface SearchResult {
   url: string
-  plain_excerpt: string
+  excerpt: string
   meta: { title: string }
+}
+
+interface ExcerptPart {
+  text: string
+  highlighted: boolean
 }
 
 interface Pagefind {
@@ -34,7 +40,8 @@ const searchButton = ref<InstanceType<typeof Button> | null>(null)
 const visible = ref(false)
 const query = ref('')
 const keyword = computed(() => query.value.trim())
-const matches = ref<{ url: string; title: string; excerpt: string }[]>([])
+const titleSearchWords = computed(() => keyword.value.match(/[\p{L}\p{N}]+/gu) ?? [])
+const matches = ref<{ url: string; title: string; excerpt: ExcerptPart[] }[]>([])
 const maxResults = 12
 const feedback = ref<string | SearchEmptyFeedback>()
 const resultId = useId()
@@ -43,6 +50,21 @@ const pagefindPath = '/pagefind/pagefind.js'
 function openSearch() {
   query.value = ''
   visible.value = true
+}
+
+function excerptParts(parser: DOMParser, excerpt: string, title: string): ExcerptPart[] {
+  const { body } = parser.parseFromString(excerpt, 'text/html')
+  const text = body.textContent ?? ''
+  const summary = text.startsWith(title) ? text.slice(title.length).replace(/^[.。\s]+/u, '') : text
+  let skip = text.length - summary.length
+
+  // 只读取文本和 Pagefind 标出的命中范围，由 Vue 生成高亮元素。
+  return Array.from(body.childNodes, (node) => {
+    const content = node.textContent ?? ''
+    const part = { text: content.slice(skip), highlighted: node.nodeName === 'MARK' }
+    skip = Math.max(0, skip - content.length)
+    return part
+  }).filter(({ text: content }) => content.length > 0)
 }
 
 watch(
@@ -103,19 +125,11 @@ watch([visible, keyword], ([open, term], _, onCleanup) => {
 
       const parser = new DOMParser()
 
-      matches.value = data.map(({ url, meta, plain_excerpt }) => {
-        // Pagefind 转义了摘要中的 HTML 实体，解码后按纯文本渲染。
-        const excerpt = parser.parseFromString(plain_excerpt, 'text/html').body.textContent ?? ''
-        const title = meta.title
-
-        return {
-          url,
-          title,
-          excerpt: excerpt.startsWith(title)
-            ? excerpt.slice(title.length).replace(/^[.。\s]+/u, '')
-            : excerpt,
-        }
-      })
+      matches.value = data.map(({ url, meta: { title }, excerpt }) => ({
+        url,
+        title,
+        excerpt: excerptParts(parser, excerpt, title),
+      }))
 
       feedback.value = results.length
         ? `找到 ${results.length} 篇文章。${results.length > maxResults ? `显示前 ${maxResults} 篇。` : ''}`
@@ -183,8 +197,17 @@ function restoreSearchFocus() {
     <ul v-if="matches.length" class="search-results" role="list" aria-label="搜索结果">
       <li v-for="(post, index) in matches" :key="post.url">
         <a class="search-result" :href="post.url" :aria-labelledby="`${resultId}-${index}`">
-          <span :id="`${resultId}-${index}`" class="search-result-title">{{ post.title }}</span>
-          <span v-if="post.excerpt" class="search-result-excerpt">{{ post.excerpt }}</span>
+          <span :id="`${resultId}-${index}`" class="search-result-title">
+            <Highlight :source-string="post.title" :search-words="titleSearchWords" />
+          </span>
+          <span v-if="post.excerpt.length" class="search-result-excerpt">
+            <component
+              :is="part.highlighted ? 'mark' : 'span'"
+              v-for="(part, partIndex) in post.excerpt"
+              :key="partIndex"
+              >{{ part.text }}</component
+            >
+          </span>
         </a>
       </li>
     </ul>
@@ -277,5 +300,11 @@ function restoreSearchFocus() {
   color: var(--semi-color-text-1);
   font-size: 0.875rem;
   line-height: 1.6;
+}
+
+.search-result :deep(mark) {
+  color: var(--semi-color-highlight);
+  background-color: var(--semi-color-highlight-bg);
+  font-weight: 600;
 }
 </style>
